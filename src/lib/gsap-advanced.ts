@@ -6,8 +6,9 @@
  */
 import { Draggable } from "gsap/Draggable";
 import { Flip } from "gsap/Flip";
+import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { gsap } from "./gsap";
 
-gsap.registerPlugin(Draggable, Flip);
+gsap.registerPlugin(Draggable, Flip, InertiaPlugin);
 
-export { Draggable, Flip };
+export { Draggable, Flip, InertiaPlugin };
