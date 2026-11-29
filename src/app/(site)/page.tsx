@@ -4,6 +4,7 @@ import { HomeHero } from "@/components/home/HomeHero";
 import { HomeIntro } from "@/components/home/HomeIntro";
 import { HomeServices } from "@/components/home/HomeServices";
 import { HomeProjects } from "@/components/home/HomeProjects";
+import { HomeApproach } from "@/components/home/HomeApproach";
 
 export const metadata: Metadata = {
   title: "Interior Architecture & Design",
@@ -17,6 +18,7 @@ export default function HomePage() {
       <HomeIntro />
       <HomeServices />
       <HomeProjects />
+      <HomeApproach />
     </>
   );
 }
