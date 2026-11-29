@@ -322,6 +322,7 @@ export function HomeIntro() {
                 image={images.introDiningRoom}
                 frameClassName="home-intro__image-frame"
                 sizes="(min-width: 1024px) 30vw, 92vw"
+                priority
                 strength={1}
                 shift={8}
                 scaleFrom={1.15}
