@@ -2742,3 +2742,142 @@ html.intro-active body {
     display: none;
   }
 }
+
+/* ------------------------------------------------------------------ *
+ *  Home — our approach
+ * ------------------------------------------------------------------ */
+.home-approach {
+  position: relative;
+  overflow: hidden;
+}
+
+.home-approach__head {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  margin-bottom: 56px;
+}
+
+.home-approach__eyebrow {
+  margin-bottom: 14px;
+}
+
+.home-approach__title {
+  font-family: var(--font-urbanist), system-ui, sans-serif;
+  font-size: clamp(36px, 3.6vw, 52px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--color-cream);
+}
+
+.home-approach__cards {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.approach-card {
+  position: relative;
+  overflow: hidden;
+  padding: 32px;
+  border: 1px solid var(--color-hairline-dark);
+  border-radius: 6px;
+  background: var(--color-espresso-lift);
+  transition:
+    transform 500ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 500ms cubic-bezier(0.65, 0, 0.35, 1),
+    border-color 500ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Radial gold glow that follows the cursor via --spot-x/--spot-y. */
+.approach-card__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    220px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(181, 138, 79, 0.16),
+    rgba(181, 138, 79, 0) 70%
+  );
+  opacity: 0;
+  transition: opacity 450ms cubic-bezier(0.65, 0, 0.35, 1);
+  pointer-events: none;
+}
+
+.approach-card__icon {
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 28px;
+  color: var(--color-gold);
+}
+
+.approach-card__title {
+  margin-bottom: 12px;
+  font-family: var(--font-urbanist), system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--color-cream);
+}
+
+.approach-card__desc {
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--color-muted-on-dark);
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .approach-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(181, 138, 79, 0.4);
+  }
+
+  .approach-card:hover .approach-card__glow {
+    opacity: 1;
+  }
+
+  .home-approach__cards:has(.approach-card:hover) .approach-card:not(:hover) {
+    opacity: 0.8;
+    transform: scale(0.98);
+  }
+}
+
+/* ---------------------------------------------------------------- *
+ *  Our approach — floor plan backdrop
+ * ---------------------------------------------------------------- */
+.approach-plan {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(1100px, 96%);
+  height: auto;
+  transform: translate(-50%, -50%);
+  color: var(--color-cream);
+  opacity: 0.07;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---------------------------------------------------------------- *
+ *  Our approach — responsive
+ * ---------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .home-approach__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .home-approach__cards {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .approach-card__glow {
+    display: none;
+  }
+}
