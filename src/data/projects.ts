@@ -37,9 +37,9 @@ export const projects: Project[] = [
     type: "Homes",
     location: "Ikoyi, Lagos",
     year: "2023",
-    summary: "Pale oak, limewash and afternoon sun.",
+    summary: "Mustard velvet, espresso and slow evenings.",
     description:
-      "A courtyard house replanned around daylight: limewash walls, a low linen sofa and joinery drawn to the millimetre so the rooms stay calm as the family grows.",
+      "A courtyard house replanned around the family room: a mustard modular sofa, a dark feature wall with ochre lacquered panels and a media wall built for slow evenings with the family.",
     image: images.projectIvoryLiving,
   },
   {
@@ -48,9 +48,9 @@ export const projects: Project[] = [
     type: "Apartments",
     location: "Bourdillon Road, Ikoyi",
     year: "2025",
-    summary: "An evening apartment in espresso and bouclé.",
+    summary: "An evening penthouse in obsidian and brass.",
     description:
-      "A penthouse turned inward for the evenings — espresso walls, a curved bouclé sofa and layers of dimmable light that make the Lagos skyline a quiet backdrop.",
+      "A penthouse turned inward for the evenings — near-black walls, a curved moss-velvet sofa beneath a sculptural halo chandelier and a slatted feature wall that catches every warm light.",
     image: images.projectLounge,
   },
   {
@@ -59,9 +59,9 @@ export const projects: Project[] = [
     type: "Apartments",
     location: "Eko Atlantic, Lagos",
     year: "2024",
-    summary: "Oatmeal linen and a wall of soft light.",
+    summary: "Sculptural white and marigold.",
     description:
-      "A two-bedroom apartment for a young family: rumpled linen, oak and a limewash wall that holds the light from the sea-facing windows all afternoon.",
+      "A two-bedroom apartment for a young family: a white L-shaped sectional beneath a marigold geometric feature wall, dark timber floors and tall black-framed windows.",
     image: images.projectBedroom,
   },
   {
@@ -70,9 +70,9 @@ export const projects: Project[] = [
     type: "Offices",
     location: "Victoria Island, Lagos",
     year: "2023",
-    summary: "A workplace that reads like a good home.",
+    summary: "A workplace with a strong point of view.",
     description:
-      "A workspace for a Lagos design agency, planned around focus and hospitality — material samples, soft acoustics and a long table that doubles as a lunch room.",
+      "A workspace for a Lagos design agency, planned around focus and hospitality — oxblood walls, a chrome arc lamp and a room that doubles as a gallery for new ideas.",
     image: images.projectStudio,
   },
   {
@@ -92,9 +92,9 @@ export const projects: Project[] = [
     type: "Hotels",
     location: "Ikoyi, Lagos",
     year: "2024",
-    summary: "Twelve suites with a strong sense of place.",
+    summary: "Twelve suites in amber and brass.",
     description:
-      "A boutique stay of twelve suites: stone bathrooms, aged brass and linen, designed to feel like the guest is staying in a well-kept Lagos home.",
+      "A boutique stay of twelve suites: amber velvet seating, a cluster of perforated brass pendants and layered warm light, designed to feel like the guest is staying in a well-kept Lagos home.",
     image: images.projectBathroom,
   },
   {
@@ -103,9 +103,9 @@ export const projects: Project[] = [
     type: "Retail",
     location: "Lekki Phase 1, Lagos",
     year: "2022",
-    summary: "A showroom that lets the product speak.",
+    summary: "A showroom in deep colour that lets the product speak.",
     description:
-      "A concept store laid out as a sequence of small rooms, with bespoke fixtures and lighting tuned so the product is the loudest thing in the space.",
+      "A concept store laid out as a sequence of small rooms in charcoal and oxblood, with bespoke fixtures and lighting tuned so the product is the loudest thing in the space.",
     image: images.projectStudio,
   },
 ];
