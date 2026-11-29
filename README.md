@@ -5,12 +5,11 @@ Next.js App Router · TypeScript · Tailwind CSS · GSAP · Lenis.
 
 ## Status
 
-The foundation, responsive Eden Interiors header and home hero are in place:
-tokens, type, motion, the page-load intro, desktop mega menus, the mobile menu,
-and a route for every menu link. The studio is set in Lagos and the menus and
-project pages are filled with mock projects. The home page also has its
-Introduction section (portrait photo, overlapping espresso card and a
-full-bleed image band). No other home page sections have been added yet.
+The home page is complete: hero, intro, services, projects, approach,
+testimonials, journal and the closing Final CTA above the footer. Photography
+is the studio-supplied render set (locally stored in `public/images/`); the
+hero image is the only photograph from the original set. See
+`src/components/home/` for the section components.
 
 ## Getting started
 
