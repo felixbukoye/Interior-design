@@ -7,6 +7,7 @@ import { HomeProjects } from "@/components/home/HomeProjects";
 import { HomeApproach } from "@/components/home/HomeApproach";
 import { HomeTestimonials } from "@/components/home/HomeTestimonials";
 import { HomeJournal } from "@/components/home/HomeJournal";
+import { HomeFinalCta } from "@/components/home/HomeFinalCta";
 
 export const metadata: Metadata = {
   title: "Interior Architecture & Design",
@@ -23,6 +24,7 @@ export default function HomePage() {
       <HomeApproach />
       <HomeTestimonials />
       <HomeJournal />
+      <HomeFinalCta />
     </>
   );
 }

@@ -65,6 +65,12 @@ export const images = {
     height: 2048,
     alt: "A near-black lounge with a curved moss-velvet sofa beneath a sculptural multi-ring brass halo chandelier and a slatted feature wall",
   },
+  ctaLovedSpace: {
+    src: "/images/drawing-room-chandelier.jpg",
+    width: 2200,
+    height: 1650,
+    alt: "A moody drawing room with two beige armchairs, a black chandelier and a tall window overlooking the water",
+  },
   detailJoinery: {
     src: "/images/white-yellow-curtains.jpg",
     width: 2400,
