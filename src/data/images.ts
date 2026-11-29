@@ -105,6 +105,30 @@ export const images = {
     height: 1254,
     alt: "Portrait of Tunde Alabi",
   },
+  journalWarmMinimal: {
+    src: "/images/journal-warm-minimal.jpg",
+    width: 1536,
+    height: 1024,
+    alt: "A warm minimalist living room with cream plaster, a low linen sofa in amber tones and a sculptural ceramic lamp",
+  },
+  journalRenovationPlans: {
+    src: "/images/journal-renovation-plans.jpg",
+    width: 1536,
+    height: 1024,
+    alt: "Architectural floor plans with stone, oak and brass samples and a tape measure on a warm timber table",
+  },
+  journalLightingLayers: {
+    src: "/images/journal-lighting-layers.jpg",
+    width: 1536,
+    height: 1024,
+    alt: "An evening interior layered with light from a paper lantern pendant, a brass wall sconce and a glowing table lamp",
+  },
+  studioAvatar: {
+    src: "/images/studio-avatar.jpg",
+    width: 1254,
+    height: 1254,
+    alt: "Hand-thrown ceramic vessels on a travertine ledge",
+  },
 } as const satisfies Record<string, SiteImage>;
 
 export type ImageKey = keyof typeof images;
