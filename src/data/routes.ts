@@ -300,6 +300,30 @@ export const routeMeta: RouteMeta[] = [
       { label: "Services", href: "/services" },
     ],
   },
+  {
+    href: "/privacy",
+    title: "Privacy Policy",
+    eyebrow: "Legal",
+    description:
+      "What we collect, why we collect it and how long we keep it — the short, plain version. Your details stay with the studio; we never sell or share them.",
+    note: "Reviewed annually. Last updated January 2026.",
+    onward: [
+      { label: "Terms", href: "/terms" },
+      { label: "Contact", href: "/contact" },
+    ],
+  },
+  {
+    href: "/terms",
+    title: "Terms",
+    eyebrow: "Legal",
+    description:
+      "The working agreement for projects with the studio: scope, fees, payment schedule and ownership of drawings. Everything in writing, always.",
+    note: "Reviewed annually. Last updated January 2026.",
+    onward: [
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Contact", href: "/contact" },
+    ],
+  },
 ];
 
 export const routeMetaByHref = new Map(routeMeta.map((route) => [route.href, route]));

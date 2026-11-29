@@ -2,8 +2,11 @@
  * The studio's identity, contact details and editorial content.
  * Edit this file to change any detail shown across the site.
  */
+export const studioName = "Eden Interiors";
+
 export const site = {
-  name: "Eden Interiors",
+  studioName,
+  name: studioName,
   descriptor: "Interior Architecture & Design",
   city: "Lagos",
   country: "Nigeria",
@@ -34,12 +37,34 @@ export const site = {
   social: {
     instagram: "https://www.instagram.com/edeninteriors",
     pinterest: "https://www.pinterest.com/edeninteriors",
+    linkedin: "https://www.linkedin.com/company/edeninteriors",
   },
   seo: {
-    titleTemplate: "%s — Eden Interiors",
-    defaultTitle: "Eden Interiors — Interior Architecture & Design, Lagos",
+    titleTemplate: `%s — ${studioName}`,
+    defaultTitle: `${studioName} — Interior Architecture & Design, Lagos`,
   },
 } as const;
 
+// Footer copy. Kept here so the studio can edit wording and microcopy
+// without touching components.
+export const footer = {
+  taglineLine1: "Considered spaces.",
+  taglineLine2: "Lasting impressions.",
+  newsletter: {
+    copy: "Design notes, project reveals and quiet inspiration. Once a month. Never noise.",
+    labels: { firstName: "First name", email: "Email address" },
+    button: "Subscribe",
+    success: "Thank you. You are on the list.",
+    error: "Please enter a valid email address.",
+    consentPrefix: "By subscribing you agree to our",
+    consentLinkLabel: "Privacy Policy",
+    consentHref: "/privacy",
+    privacyHref: "/privacy",
+    termsHref: "/terms",
+  },
+  hours: "Monday to Friday, 9am to 6pm",
+  contactEmail: "hello@edeninteriors.com",
+} as const;
+
 export type Site = typeof site;
-export const wordmark = site.name;
+export const wordmark = studioName;
