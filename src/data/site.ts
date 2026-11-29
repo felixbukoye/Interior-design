@@ -22,13 +22,14 @@ export const site = {
   },
   hours: "Studio visits by appointment, Monday to Friday",
   /**
-   * Home introduction figures. Placeholder values — replace with the studio's
-   * real numbers. Counting is driven by `value`, so a non-numeric placeholder
-   * would render without the count-up animation.
+   * Home introduction figures. Placeholders until the studio's numbers are
+   * confirmed: "XX" reads as masked digits that fill in like a counter when
+   * the stat cards enter view. Swap real digits (e.g. "120") into `value` and
+   * the same component counts up from zero instead.
    */
   stats: [
-    { value: 120, label: "projects completed" },
-    { value: 12, label: "years of experience" },
+    { value: "[XX]", suffix: "+", label: "projects completed" },
+    { value: "[XX]", label: "years of experience" },
   ],
   social: {
     instagram: "https://www.instagram.com/edeninteriors",

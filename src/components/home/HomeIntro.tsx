@@ -2,240 +2,384 @@
 
 import { useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { images } from "@/data/images";
 import { site } from "@/data/site";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, SplitText, useGSAP } from "@/lib/gsap";
 import { CountUp } from "@/components/motion/CountUp";
-import { LineFade } from "@/components/motion/LineFade";
 import { ParallaxImage } from "@/components/motion/ParallaxImage";
-import { Reveal } from "@/components/motion/Reveal";
-import { SplitHeading } from "@/components/motion/SplitHeading";
-import { ButtonLink } from "@/components/ui/ButtonLink";
+import { ArrowIcon } from "@/components/ui/ArrowIcon";
 
-/** The thin gold rule drawn across the top edge of the image band. */
-function BandLine() {
-  const ref = useRef<SVGSVGElement>(null);
+const HREF = "/studio/about";
+const LABEL = "Discover our approach";
 
+/**
+ * The home introduction: an editorial headline with inline photo pills, over
+ * a bento grid of rounded modules — an image card with a notched corner, a
+ * cream-deep text card, and two stat cards.
+ *
+ * The server renders the final layout; motion only animates transforms,
+ * opacity, clip-path, width and digits, so reserved space never changes.
+ * Reduced-motion users get the finished section with fades only.
+ */
+export function HomeIntro() {
+  const rootRef = useRef<HTMLElement>(null);
+
+  // Headline: words rise out of their masks while the inline photo pills
+  // unfurl from width 0 to 1.7em with a luxe ease.
   useGSAP(
     () => {
-      const svg = ref.current;
-      if (!svg) return;
-      const path = svg.querySelector<SVGPathElement>("[data-intro-band-path]");
-      if (!path) return;
+      const root = rootRef.current;
+      const headline = root?.querySelector<HTMLElement>("[data-intro-headline]");
+      const pills = gsap.utils.toArray<HTMLElement>("[data-intro-pill]", root);
+      const pillImages = pills.map((pill) => pill.querySelector<HTMLElement>("img")).filter(Boolean) as HTMLElement[];
+      if (!headline || pills.length === 0) return;
 
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
-        gsap.set(path, { drawSVG: "0% 100%" });
+        // No pill expansion and no word travel: the finished headline stands.
+        gsap.set(pills, { width: "1.7em" });
+        gsap.set(pillImages, { scale: 1 });
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.set(path, { drawSVG: "0% 0%" });
-        gsap.to(path, {
-          drawSVG: "0% 100%",
-          duration: 1.4,
-          ease: "luxe",
-          scrollTrigger: { trigger: svg, start: "top 92%", once: true },
+        gsap.set(pills, { width: 0, transition: "none" });
+        gsap.set(pillImages, { scale: 1.4 });
+
+        let revealed = false;
+        const split = SplitText.create(headline, {
+          type: "words",
+          mask: "words",
+          wordsClass: "split-word",
+          autoSplit: true,
+          onSplit(self) {
+            // Re-measure on resize without replaying an already-seen reveal.
+            if (revealed) return;
+            // Pre-set the travel so every word waits behind its mask
+            // instead of only the first one.
+            gsap.set(self.words, { yPercent: 115 });
+            return gsap
+              .timeline({
+                scrollTrigger: { trigger: headline, start: "top 88%", once: true },
+                onComplete: () => {
+                  revealed = true;
+                  // Hand the width and image transforms back to CSS so hover
+                  // can expand the pills and shift their images.
+                  gsap.set(pills, { clearProps: "width,transition" });
+                  gsap.set(pillImages, { clearProps: "transform" });
+                },
+              })
+              .to(self.words, { yPercent: 0, duration: 1.05, ease: "soft", stagger: 0.06 }, 0)
+              .to(pills, { width: "1.7em", duration: 1.1, ease: "luxe", stagger: 0.12 }, 0.25)
+              .to(pillImages, { scale: 1, duration: 1.4, ease: "soft", stagger: 0.12 }, 0.25);
+          },
+        });
+
+        return () => split.revert();
+      });
+
+      return () => mm.revert();
+    },
+    { scope: rootRef },
+  );
+
+  // Paragraph 1 fills word by word as the text card crosses the viewport.
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      const p1 = root?.querySelector<HTMLElement>("[data-intro-p1]");
+      const card = root?.querySelector<HTMLElement>("[data-intro-card-b]");
+      if (!p1 || !card) return;
+
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const split = SplitText.create(p1, {
+          type: "words",
+          wordsClass: "split-word",
+          autoSplit: true,
+          onSplit(self) {
+            // Pre-dim every word so the scrub fills 0.2 → 1 word by word.
+            gsap.set(self.words, { opacity: 0.2 });
+            return gsap.to(self.words, {
+              opacity: 1,
+              ease: "none",
+              stagger: 0.06,
+              scrollTrigger: {
+                trigger: card,
+                start: "top 80%",
+                end: "bottom 55%",
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            });
+          },
+        });
+
+        return () => split.revert();
+      });
+
+      return () => mm.revert();
+    },
+    { scope: rootRef },
+  );
+
+  // Bento cards: scale and fade in over a rounded clip-path reveal, staggered
+  // 0.1s, each card arriving from its own direction.
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      const bento = root?.querySelector<HTMLElement>("[data-intro-bento]");
+      const cards = gsap.utils.toArray<HTMLElement>("[data-intro-card]", root);
+      const clips = gsap.utils.toArray<HTMLElement>("[data-intro-clip]", root);
+      if (!bento || cards.length === 0) return;
+
+      const entrances = [
+        { x: -44, y: 0, clipPath: "inset(0% 100% 0% 0% round 28px)" }, // A from the left
+        { x: 0, y: -44, clipPath: "inset(0% 0% 100% 0% round 28px)" }, // B from the top
+        { x: 0, y: 44, clipPath: "inset(100% 0% 0% 0% round 28px)" }, // C from the bottom
+        { x: 0, y: 44, clipPath: "inset(100% 0% 0% 0% round 28px)" }, // D from the bottom
+      ];
+      const finalClip = "inset(0% 0% 0% 0% round 28px)";
+
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        // Fade only.
+        gsap.fromTo(
+          cards,
+          { autoAlpha: 0 },
+          {
+            autoAlpha: 1,
+            duration: 0.5,
+            stagger: 0.1,
+            scrollTrigger: { trigger: bento, start: "top 85%", once: true },
+          },
+        );
+      });
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const timeline = gsap.timeline({
+          scrollTrigger: { trigger: bento, start: "top 85%", once: true },
+          onComplete: () => {
+            // Transforms return to CSS so hover can lift the cards.
+            gsap.set(cards, { clearProps: "transform" });
+            gsap.set(clips, { clearProps: "clipPath" });
+          },
+        });
+
+        cards.forEach((card, index) => {
+          const entrance = entrances[index % entrances.length];
+          const at = index * 0.1;
+          timeline.fromTo(
+            card,
+            { autoAlpha: 0, scale: 0.92, x: entrance.x, y: entrance.y },
+            { autoAlpha: 1, scale: 1, x: 0, y: 0, duration: 1, ease: "soft" },
+            at,
+          );
+          if (clips[index]) {
+            timeline.fromTo(
+              clips[index],
+              { clipPath: entrance.clipPath },
+              { clipPath: finalClip, duration: 1, ease: "soft" },
+              at,
+            );
+          }
         });
       });
 
       return () => mm.revert();
     },
-    { scope: ref },
+    { scope: rootRef },
   );
 
-  return (
-    <svg
-      ref={ref}
-      className="home-intro__band-line"
-      viewBox="0 0 100 1"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path data-intro-band-path d="M0 0.5H100" stroke="var(--color-gold)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
-
-/**
- * The home introduction, following the reference "About Us" block: a portrait
- * photograph on the left, an espresso card that overlaps it on the right, and
- * a full-bleed image band below.
- *
- * Layout is plain CSS so the overlap is exact at every width; motion only
- * animates transforms, opacity, clip-path and a drawn SVG line, so the
- * reserved space never changes.
- */
-export function HomeIntro() {
-  const photoRef = useRef<HTMLDivElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  // Photo wipe: clip-path from the bottom edge with a slow inner settle.
+  // The notch button spins like a slow dial, speeds up on hover…
   useGSAP(
     () => {
-      const frame = photoRef.current;
-      if (!frame) return;
-      // The wipe runs on an inner layer so the frame's rounded corners stay
-      // intact — clip-path on the frame itself would square them off.
-      const clip = frame.querySelector<HTMLElement>("[data-intro-photo-clip]");
-      const media = frame.querySelector<HTMLElement>("[data-intro-photo-media]");
-      if (!clip || !media) return;
+      const root = rootRef.current;
+      const notch = root?.querySelector<HTMLElement>("[data-intro-notch]");
+      const disc = root?.querySelector<HTMLElement>("[data-intro-notch-disc]");
+      if (!notch || !disc) return;
 
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: reduce)", () => {
-        gsap.set(clip, { clipPath: "inset(0% 0% 0% 0%)" });
-        gsap.set(media, { scale: 1 });
-      });
-
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          clip,
-          { clipPath: "inset(0% 0% 100% 0%)" },
-          {
-            clipPath: "inset(0% 0% 0% 0%)",
-            duration: 1.5,
-            ease: "luxe",
-            scrollTrigger: { trigger: frame, start: "top 82%", once: true },
-          },
-        );
-        gsap.fromTo(
-          media,
-          { scale: 1.2 },
-          {
-            scale: 1,
-            duration: 1.9,
-            ease: "soft",
-            scrollTrigger: { trigger: frame, start: "top 82%", once: true },
-          },
-        );
+        const spin = gsap.to(disc, { rotation: 360, duration: 16, repeat: -1, ease: "none" });
+        const speedUp = () => gsap.to(spin, { timeScale: 3.4, duration: 0.6, ease: "power2.out" });
+        const slowDown = () => gsap.to(spin, { timeScale: 1, duration: 1, ease: "power2.out" });
+        notch.addEventListener("pointerenter", speedUp);
+        notch.addEventListener("pointerleave", slowDown);
+        return () => {
+          notch.removeEventListener("pointerenter", speedUp);
+          notch.removeEventListener("pointerleave", slowDown);
+          spin.kill();
+        };
       });
 
       return () => mm.revert();
     },
-    { scope: photoRef },
+    { scope: rootRef },
   );
 
-  // Card slides in from the right with a fade as the block enters.
+  // …and the stat cards track the cursor with a soft radial highlight.
   useGSAP(
     () => {
-      const card = cardRef.current;
-      if (!card) return;
+      const root = rootRef.current;
+      const glows = gsap.utils.toArray<HTMLElement>("[data-intro-glow]", root);
+      if (glows.length === 0) return;
 
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: reduce)", () => {
-        gsap.set(card, { autoAlpha: 1, x: 0 });
-      });
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          card,
-          { autoAlpha: 0, x: 60 },
-          {
-            autoAlpha: 1,
-            x: 0,
-            duration: 1.15,
-            ease: "soft",
-            scrollTrigger: { trigger: card, start: "top 88%", once: true },
-          },
-        );
+      mm.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
+        const cleanups = glows.map((glow) => {
+          const card = glow.closest<HTMLElement>("[data-intro-card]");
+          if (!card) return () => {};
+          const move = (event: PointerEvent) => {
+            const rect = card.getBoundingClientRect();
+            glow.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+            glow.style.setProperty("--my", `${event.clientY - rect.top}px`);
+          };
+          const reset = () => {
+            glow.style.setProperty("--mx", "50%");
+            glow.style.setProperty("--my", "50%");
+          };
+          card.addEventListener("pointermove", move);
+          card.addEventListener("pointerleave", reset);
+          return () => {
+            card.removeEventListener("pointermove", move);
+            card.removeEventListener("pointerleave", reset);
+          };
+        });
+        return () => cleanups.forEach((cleanup) => cleanup());
       });
 
       return () => mm.revert();
     },
-    { scope: cardRef },
+    { scope: rootRef },
   );
 
+  const [statOne, statTwo] = site.stats;
+
   return (
-    <section className="home-intro" aria-labelledby="home-intro-heading" data-home-intro>
+    <section ref={rootRef} className="home-intro section" aria-labelledby="home-intro-heading" data-home-intro>
       <div className="shell">
-        <div className="home-intro__grid">
-          {/* Portrait photo, clipped from the bottom as it enters. */}
-          <div ref={photoRef} className="home-intro__photo" data-intro-photo>
-            <div className="home-intro__photo-clip" data-intro-photo-clip>
-              <div className="home-intro__photo-motion" data-intro-photo-media>
-                <Image
-                  src={images.introDiningRoom.src}
-                  alt={images.introDiningRoom.alt}
-                  fill
-                  sizes="(min-width: 1024px) 42vw, 92vw"
-                  style={{ objectFit: "cover" }}
-                />
-              </div>
+        {/* Eyebrow: muted caps with a hairline out to each container edge. */}
+        <p className="home-intro__eyebrow">
+          <span className="home-intro__hairline" aria-hidden="true" />
+          <span>Welcome to {site.name}</span>
+          <span className="home-intro__hairline" aria-hidden="true" />
+        </p>
+
+        {/* Two authored lines: ink above, gold below, photo pills inline. */}
+        <h2 id="home-intro-heading" className="home-intro__headline" data-intro-headline>
+          <span className="home-intro__line">
+            Design{" "}
+            <span className="home-intro__pill" data-intro-pill aria-hidden="true">
+              <Image
+                src={images.detailJoinery.src}
+                alt=""
+                width={420}
+                height={200}
+                sizes="210px"
+                style={{ objectFit: "cover" }}
+              />
+            </span>{" "}
+            with intention.{" "}
+          </span>
+          <span className="home-intro__line home-intro__line--gold">
+            Live{" "}
+            <span className="home-intro__pill" data-intro-pill aria-hidden="true">
+              <Image
+                src={images.projectLounge.src}
+                alt=""
+                width={420}
+                height={200}
+                sizes="210px"
+                style={{ objectFit: "cover" }}
+              />
+            </span>{" "}
+            with ease.
+          </span>
+        </h2>
+
+        <div className="home-intro__bento" data-intro-bento>
+          {/* A — image card: notched bottom-right corner, spinning dial tucked
+              into the notch, and a small pill label on a cream blur. */}
+          <div
+            className="home-intro__card home-intro__card--image"
+            data-intro-card
+            data-cursor="Discover"
+          >
+            <Link href={HREF} className="home-intro__notch" data-intro-notch>
+              <span className="sr-only">{LABEL}</span>
+              <span className="home-intro__notch-disc" data-intro-notch-disc aria-hidden="true">
+                <ArrowIcon />
+              </span>
+            </Link>
+            <div className="home-intro__card-clip" data-intro-clip>
+              <ParallaxImage
+                image={images.introDiningRoom}
+                frameClassName="home-intro__image-frame"
+                sizes="(min-width: 1024px) 30vw, 92vw"
+                strength={1}
+                shift={8}
+                scaleFrom={1.15}
+              />
+              <p className="home-intro__image-label">{LABEL}</p>
             </div>
           </div>
 
-          {/* Espresso card, overlapping the photo by 40px on desktop. */}
-          <div ref={cardRef} className="home-intro__card" data-tone="espresso" data-intro-card>
-            <div className="home-intro__card-inner">
-              <Reveal className="home-intro__eyebrow" distance={20}>
-                <p className="home-intro__eyebrow-text">
-                  <span className="home-intro__eyebrow-rule" aria-hidden="true" />
-                  Welcome to {site.name}
+          {/* B — text card: the long paragraph left, support copy and the ink
+              pill button right (below on smaller screens). */}
+          <div className="home-intro__card home-intro__card--text" data-intro-card data-intro-card-b>
+            <div className="home-intro__card-clip" data-intro-clip>
+              <div className="home-intro__text-grid">
+                <p className="home-intro__p1" data-intro-p1>
+                  Great interiors are not about more. They are about the right
+                  things, placed with care. We combine clean modern lines,
+                  natural materials and thoughtful lighting to create spaces
+                  that feel calm, look timeless and work for the way you
+                  actually live.
                 </p>
-              </Reveal>
-
-              <SplitHeading
-                as="h2"
-                id="home-intro-heading"
-                when="scroll"
-                delay={0.1}
-                className="home-intro__title"
-              >
-                Design with intention. Live with ease.
-              </SplitHeading>
-
-              <div className="home-intro__copy">
-                <LineFade className="home-intro__body" start="top 88%">
-                  Great interiors are not about more. They are about the right things,
-                  placed with care. We combine clean modern lines, natural materials and
-                  thoughtful lighting to create spaces that feel calm, look timeless and
-                  work for the way you actually live.
-                </LineFade>
-
-                <LineFade className="home-intro__body" delay={0.08} start="top 90%">
-                  From the first sketch to the final styling, we handle every detail so
-                  you can enjoy the result without the stress of the process.
-                </LineFade>
-              </div>
-
-              <div className="home-intro__rule" aria-hidden="true" />
-
-              <dl className="home-intro__stats">
-                {site.stats.map((stat) => (
-                  <div className="home-intro__stat" key={stat.label}>
-                    <dt className="home-intro__stat-label">{stat.label}</dt>
-                    <dd className="home-intro__stat-value">
-                      <CountUp value={stat.value} suffix="+" />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-
-              <div className="home-intro__action">
-                <ButtonLink href="/studio/about" variant="gold">
-                  Discover our approach
-                </ButtonLink>
+                <div className="home-intro__text-side">
+                  <p className="home-intro__p2">
+                    From the first sketch to the final styling, we handle every
+                    detail so you can enjoy the result without the stress of the
+                    process.
+                  </p>
+                  <Link href={HREF} className="home-intro__pill-btn">
+                    <span>{LABEL}</span>
+                    <span className="home-intro__pill-btn-circle" aria-hidden="true">
+                      <ArrowIcon />
+                    </span>
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Full-bleed band with a scrubbed parallax and a drawn top hairline. */}
-      <div className="home-intro__band-wrap">
-        <div className="home-intro__band">
-          <BandLine />
-          <ParallaxImage
-            image={images.introConsoleBand}
-            frameClassName="home-intro__band-frame"
-            sizes="100vw"
-            strength={1}
-            shift={12}
-            scaleFrom={1.08}
-          />
+          {/* C — gold stat card. */}
+          <div className="home-intro__card home-intro__stat home-intro__stat--gold" data-intro-card>
+            <div className="home-intro__card-clip" data-intro-clip>
+              <div className="home-intro__stat-glow" data-intro-glow aria-hidden="true" />
+              <p className="home-intro__stat-value">
+                <CountUp value={statOne.value} suffix={statOne.suffix} />
+              </p>
+              <p className="home-intro__stat-label">{statOne.label}</p>
+            </div>
+          </div>
+
+          {/* D — espresso stat card. */}
+          <div className="home-intro__card home-intro__stat home-intro__stat--espresso" data-intro-card>
+            <div className="home-intro__card-clip" data-intro-clip>
+              <div className="home-intro__stat-glow" data-intro-glow aria-hidden="true" />
+              <p className="home-intro__stat-value">
+                <CountUp value={statTwo.value} />
+              </p>
+              <p className="home-intro__stat-label">{statTwo.label}</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>

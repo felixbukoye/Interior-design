@@ -4,13 +4,29 @@ import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 type CountUpProps = {
-  value: number;
-  /** Text after the number, e.g. "+". Popped in once the count settles. */
+  /**
+   * Numeric target counts up from zero with a whole-number snap. A string is
+   * treated as a placeholder (e.g. "[XX]"): its "X" digit slots fill in like
+   * a counter — "0" → "[X]" → "[XX]" — so placeholder stats still read as
+   * counting up from 0 before they are replaced with real figures.
+   */
+  value: number | string;
+  /** Text after the figure, e.g. "+". Popped in once the count settles. */
   suffix?: string;
   className?: string;
   /** Total seconds for the count. */
   duration?: number;
 };
+
+/** "[XX]" at step 2 → "[XX]"; at step 1 → "[X]"; at step 0 → "0". */
+function placeholderFrame(template: string, step: number): string {
+  const first = template.indexOf("X");
+  const last = template.lastIndexOf("X");
+  if (first < 0) return step <= 0 ? "0" : template;
+  const head = template.slice(0, first);
+  const tail = template.slice(last + 1);
+  return `${head}${"X".repeat(Math.max(step, 0))}${tail}`;
+}
 
 /**
  * Counts from zero to `value` the first time it enters the viewport, snapping
@@ -42,14 +58,22 @@ export function CountUp({ value, suffix, className, duration = 1.6 }: CountUpPro
         number.textContent = "0";
         if (tail) gsap.set(tail, { autoAlpha: 0, scale: 0.4 });
 
+        const isNumeric = typeof value === "number";
+        const slots = isNumeric ? value : (String(value).match(/X/g) ?? []).length;
+        const render = (current: number) => {
+          number.textContent = isNumeric
+            ? String(Math.round(current))
+            : placeholderFrame(String(value), Math.round(current));
+        };
+
         const counter = { current: 0 };
         const tween = gsap.to(counter, {
-          current: value,
+          current: slots,
           duration,
           ease: "power2.out",
           snap: { current: 1 },
           paused: true,
-          onUpdate: () => { number.textContent = String(Math.round(counter.current)); },
+          onUpdate: () => render(counter.current),
           onComplete: () => {
             number.textContent = String(value);
             if (tail && suffix) {
