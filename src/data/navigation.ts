@@ -62,6 +62,18 @@ export const serviceGroups: { label: string; links: DescribedNavLink[] }[] = [
 
 export const servicesNav: DescribedNavLink[] = serviceGroups.flatMap((group) => group.links);
 
+/**
+ * Footer Services column: the four studio disciplines plus Turnkey Project
+ * Management, each linking to its matching subpage.
+ */
+export const footerServices: NavLink[] = [
+  { label: "Residential", href: "/services/full-home-design" },
+  { label: "Commercial", href: "/services/office-and-workspace-design" },
+  { label: "Hospitality", href: "/services/restaurants-and-cafes" },
+  { label: "Specialist", href: "/services/bespoke-furniture-and-joinery" },
+  { label: "Turnkey Project Management", href: "/services/turnkey-project-management" },
+];
+
 export const projectTypes: NavLink[] = [
   { label: "Homes", href: "/projects/homes" },
   { label: "Apartments", href: "/projects/apartments" },

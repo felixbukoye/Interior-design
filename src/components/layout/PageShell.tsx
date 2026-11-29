@@ -22,7 +22,7 @@ export function PageShell({ children, initialYear, headerTone = "cream" }: PageS
   return (
     <MotionProvider>
       <SiteHeader tone={headerTone} />
-      <main id="main" className="relative">
+      <main id="main" className="relative z-[1] bg-cream">
         {children}
       </main>
       <SiteFooter initialYear={initialYear} />

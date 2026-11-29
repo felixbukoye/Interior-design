@@ -2,6 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
+import { studioName } from "@/data/site";
 
 /** Thin-stroke line icons, drawn as pure strokes so DrawSVG can trace them. */
 function ApproachIcon({ children }: { children: ReactNode }) {
@@ -303,7 +304,7 @@ export function HomeApproach() {
             Our approach
           </p>
           <h2 id="home-approach-heading" className="home-approach__title" data-approach-title>
-            Why clients choose Eden Interiors
+            Why clients choose {studioName}
           </h2>
         </div>
 
