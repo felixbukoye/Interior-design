@@ -65,6 +65,7 @@ export function PageHero({
                 width={project.image.width}
                 height={project.image.height}
                 sizes="(min-width: 1240px) 1160px, 100vw"
+                loading="eager"
                 className="h-full w-full object-cover"
               />
             </div>

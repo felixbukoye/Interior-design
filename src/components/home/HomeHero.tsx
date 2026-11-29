@@ -173,6 +173,7 @@ export function HomeHero() {
                 sizes="100vw"
                 preload
                 fetchPriority="high"
+                loading="eager"
                 style={{ objectFit: "cover", objectPosition: "center 55%" }}
                 onLoad={() => ScrollTrigger.refresh()}
               />

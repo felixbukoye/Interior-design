@@ -15,7 +15,10 @@
     --color-gold: #b58a4f;
     --color-gold-hover: #c99a5b;
     --color-gold-text: #806039;
+    /* Deep gold for type on cream, where the brighter gold lacks contrast. */
+    --color-gold-deep: #86622b;
     --color-muted: #6b6157;
+    --color-muted-soft: #8a7f72;
     --color-muted-on-dark: rgba(255, 241, 223, 0.62);
     --color-hairline-cream: rgba(23, 21, 19, 0.1);
     --color-hairline-dark: rgba(255, 255, 255, 0.08);
@@ -1654,247 +1657,381 @@ html.intro-active body {
 }
 
 /* ------------------------------------------------------------------ *
- *  Home introduction — photo, overlapping espresso card, image band
+ *  Home introduction — editorial headline + bento grid
  * ------------------------------------------------------------------ */
 .home-intro {
-  --intro-gap: clamp(20px, 2.6vw, 32px);
-  background: var(--color-cream);
+  background-color: var(--color-cream);
   color: var(--color-ink);
-  padding-top: 120px;
 }
 
-/* 12 columns at desktop. The photo takes 5 and the card takes the rest,
-   pulled 40px to the left so it overlaps the photograph's edge. */
-.home-intro__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  /* Row gap plus the card's pull gives the stacked overlap: 24 - 48 = -24. */
-  row-gap: 24px;
-}
-
-.home-intro__photo {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: 6px;
-  background: var(--color-cream-deep);
-}
-
-/* The wipe layer; the frame above keeps the rounded corners. */
-.home-intro__photo-clip {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-/* The image is scaled by GSAP; the wrapper keeps the crop stable. */
-.home-intro__photo-motion {
-  position: absolute;
-  inset: 0;
-  transform-origin: center;
-  will-change: transform;
-}
-
-.home-intro__photo-motion img {
-  object-fit: cover;
-}
-
-/* The card sits over the photo's bottom edge on small screens. */
-.home-intro__card {
-  position: relative;
-  z-index: 1;
-  /* 24px of the 48px pull covers the photo; the rest is the row gap. */
-  margin-top: -48px;
-  border-radius: 6px;
-  background: var(--espresso-gradient);
-  color: var(--color-cream);
-  box-shadow: 0 26px 50px -30px rgba(23, 21, 19, 0.45);
-}
-
-.home-intro__card-inner {
+/* ---- Eyebrow row: centred caps between two edge-long hairlines ---- */
+.home-intro__eyebrow {
   display: flex;
-  flex-direction: column;
-  gap: 40px;
-  padding: 32px;
-}
-
-.home-intro__eyebrow p {
-  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  color: var(--color-gold-hover);
+  gap: 20px;
+  margin: 0 0 40px;
+  color: var(--color-muted-soft);
   font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  line-height: 1.3;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
   text-transform: uppercase;
 }
 
-.home-intro__eyebrow-rule {
-  display: block;
-  width: 24px;
+.home-intro__hairline {
   height: 1px;
-  flex: none;
-  background: var(--color-gold);
+  flex: 1;
+  background-color: var(--color-hairline-cream);
 }
 
-.home-intro__title {
-  margin: 0;
+/* ---- Headline: two colour runs with inline photo pills ---- */
+.home-intro__headline {
+  margin: 0 0 72px;
   font-family: var(--font-urbanist), system-ui, sans-serif;
-  font-size: 44px;
+  font-size: clamp(56px, 8.4vw, 124px);
   font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-  color: var(--color-cream);
-  text-wrap: balance;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
 }
 
-.home-intro__copy {
+.home-intro__line {
+  display: block;
+}
+
+.home-intro__line--gold {
+  color: var(--color-gold-deep);
+}
+
+/* Capsule images set inline between the words. They start at width 0 and
+   unfurl to 1.7em on entry; hover widens them to 2.4em and shifts the
+   image, nudging the neighbouring words along the line. */
+.home-intro__pill {
+  display: inline-block;
+  position: relative;
+  width: 1.7em;
+  height: 0.8em;
+  margin-inline: 0.04em;
+  overflow: hidden;
+  border-radius: 9999px;
+  transition: width 600ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.home-intro__pill img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---- Bento grid: 12 columns, 24px gutters, 280px minimum rows ---- */
+.home-intro__bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: minmax(280px, auto);
+  gap: 24px;
+}
+
+.home-intro__card {
+  position: relative;
+  border-radius: 28px;
+  transition:
+    transform 600ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The reveal's clip-path lives on this layer so the notched corner's dial
+   can sit outside it and tuck under the card edges. */
+.home-intro__card-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 28px;
+}
+
+.home-intro__card--image {
+  grid-column: 1 / span 4;
+  grid-row: 1 / span 2;
+}
+
+.home-intro__card--text {
+  grid-column: 5 / span 8;
+  grid-row: 1;
+}
+
+.home-intro__stat--gold {
+  grid-column: 5 / span 4;
+  grid-row: 2;
+}
+
+.home-intro__stat--espresso {
+  grid-column: 9 / span 4;
+  grid-row: 2;
+}
+
+/* ---- Card A: image card with a notched bottom-right corner ---- */
+/* The mask cuts a 28px concave notch into the corner; the gold dial is
+   seated behind it so the notch window and the card edges hold it. */
+.home-intro__image-frame {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  -webkit-mask-image: radial-gradient(circle at 100% 100%, transparent 0 28px, #000 28.5px);
+  mask-image: radial-gradient(circle at 100% 100%, transparent 0 28px, #000 28.5px);
+}
+
+.home-intro__notch {
+  position: absolute;
+  right: -20px;
+  bottom: -20px;
+  z-index: 0;
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+}
+
+.home-intro__notch-disc {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background-color: var(--color-gold);
+  color: var(--color-ink);
+  transition: background-color 400ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.home-intro__notch-disc svg {
+  width: 22px;
+  height: 22px;
+}
+
+.home-intro__image-label {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  z-index: 2;
+  margin: 0;
+  padding: 11px 18px;
+  border-radius: 9999px;
+  background-color: rgba(255, 241, 223, 0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: var(--color-ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+/* ---- Card B: cream-deep text card ---- */
+.home-intro__card--text .home-intro__card-clip {
+  background-color: var(--color-cream-deep);
+}
+
+.home-intro__text-grid {
+  display: grid;
+  height: 100%;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 40px;
+  padding: 40px;
+}
+
+.home-intro__p1 {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 22px;
+  line-height: 34px;
+}
+
+.home-intro__text-side {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  align-items: flex-start;
+  justify-content: flex-end;
 }
 
-/* 16/28 muted body copy, the two paragraphs 20px apart. */
-.home-intro__body {
+.home-intro__p2 {
   margin: 0;
-  color: var(--color-muted-on-dark);
+  color: var(--color-muted-soft);
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 16px;
   line-height: 28px;
 }
 
-.home-intro__rule {
-  height: 1px;
-  background: var(--color-hairline-dark);
+/* Ink pill button with a gold arrow circle nested inside. */
+.home-intro__pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 28px;
+  padding: 8px 8px 8px 26px;
+  border-radius: 9999px;
+  background-color: var(--color-ink);
+  color: var(--color-cream);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
 }
 
-.home-intro__stats {
+.home-intro__pill-btn-circle {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background-color: var(--color-gold);
+  color: var(--color-ink);
+  transition: background-color 400ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* The value reads above the label; the DOM keeps dt before dd so the
-   description list stays valid and announces "projects completed, 120". */
+.home-intro__pill-btn-circle svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---- Cards C and D: stat cards ---- */
 .home-intro__stat {
+  min-height: 280px;
+}
+
+.home-intro__stat .home-intro__card-clip {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 10px;
+  padding: 36px;
+}
+
+.home-intro__stat--gold .home-intro__card-clip {
+  background-color: var(--color-gold);
+  color: var(--color-ink);
+}
+
+.home-intro__stat--espresso .home-intro__card-clip {
+  background-color: var(--color-espresso);
+  color: var(--color-cream);
+}
+
+/* Cursor-tracking radial highlight; parked at the centre until it moves. */
+.home-intro__stat-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.22),
+    transparent 70%
+  );
 }
 
 .home-intro__stat-value {
+  position: relative;
+  z-index: 1;
   margin: 0;
-  color: var(--color-gold);
   font-family: var(--font-urbanist), system-ui, sans-serif;
-  font-size: 44px;
+  font-size: clamp(64px, 24vw, 96px);
   font-weight: 500;
   letter-spacing: -0.02em;
-  line-height: 1;
+  line-height: 0.95;
   font-variant-numeric: tabular-nums;
 }
 
 .home-intro__stat-label {
-  color: var(--color-muted-on-dark);
-  font-size: 14px;
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 15px;
   line-height: 1.4;
 }
 
-.home-intro__action {
-  display: flex;
+.home-intro__stat--gold .home-intro__stat-label {
+  color: var(--color-ink);
 }
 
-/* ---- Full-bleed band ------------------------------------------------ */
-
-.home-intro__band-wrap {
-  margin-top: 120px;
-  padding-top: 1px;
+.home-intro__stat--espresso .home-intro__stat-value {
+  color: var(--color-gold);
 }
 
-.home-intro__band {
-  position: relative;
+.home-intro__stat--espresso .home-intro__stat-label {
+  color: rgba(255, 241, 223, 0.7);
 }
 
-.home-intro__band-frame {
-  height: 560px;
-  border-radius: 0;
-  background: var(--color-espresso);
-}
-
-/* A taller travel layer than the default, so the ±12% scrub never exposes
-   an edge at the top or bottom of the band. */
-.home-intro__band-frame [data-parallax-media] {
-  top: -20%;
-  height: 140%;
-}
-
-/* A hairline drawn across the band's top edge on entry. */
-.home-intro__band-line {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 1;
-  width: 100%;
-  height: 1px;
-  overflow: visible;
-}
-
-@media (min-width: 1024px) {
-  .home-intro__grid {
-    /* 12 columns — the photo is columns 1–5, the card 6–12. */
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--intro-gap);
-    /* Both items share the row height, so the card is exactly as tall as
-       the photograph and the composition stays flush at the bottom. */
-    align-items: stretch;
+/* ---- Hover: cards lift with a soft shadow, pills and dials respond ---- */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .home-intro__card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 28px 50px -24px rgba(23, 21, 19, 0.28);
   }
 
-  /* The photograph keeps its 4:5 crop at every width. */
-  .home-intro__photo {
-    grid-column: 1 / span 5;
+  .home-intro__pill:hover {
+    width: 2.4em;
   }
 
-  .home-intro__card {
-    grid-column: 6 / span 7;
-    /* Column 6 starts one gutter past the photo's right edge, so the pull
-       has to clear that gutter before it starts overlapping the photograph:
-       the card ends up exactly 40px inside it. The matching pull on the
-       right keeps the card's outer edge flush with the 12-column container. */
-    margin-top: 0;
-    margin-inline: calc(-40px - var(--intro-gap));
-    display: flex;
-    flex-direction: column;
+  .home-intro__pill:hover img {
+    transform: translateX(-6%) scale(1.08);
   }
 
-  .home-intro__card-inner {
-    padding: 56px;
-    flex: 1;
-    justify-content: center;
-    gap: 40px;
+  .home-intro__notch:hover .home-intro__notch-disc,
+  .home-intro__notch:focus-visible .home-intro__notch-disc {
+    background-color: var(--color-cream);
+  }
+
+  .home-intro__pill-btn:hover .home-intro__pill-btn-circle,
+  .home-intro__pill-btn:focus-visible .home-intro__pill-btn-circle {
+    background-color: var(--color-gold-hover);
+  }
+
+  .home-intro__pill-btn:hover .home-intro__pill-btn-circle svg,
+  .home-intro__pill-btn:focus-visible .home-intro__pill-btn-circle svg {
+    transform: rotate(45deg);
+  }
+}
+
+/* ---- Stacked layout: one column in the order A, B, C, D ---- */
+@media (max-width: 1023px) {
+  .home-intro__bento {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+
+  .home-intro__card--image,
+  .home-intro__card--text,
+  .home-intro__stat--gold,
+  .home-intro__stat--espresso {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .home-intro__card--image {
+    aspect-ratio: 4 / 3;
+  }
+
+  .home-intro__text-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 32px;
   }
 }
 
 @media (max-width: 767px) {
-  .home-intro {
-    padding-top: 72px;
+  .home-intro__headline {
+    font-size: 44px;
   }
 
-  .home-intro__title {
-    font-size: 34px;
-  }
-
-  .home-intro__stat-value {
-    font-size: 36px;
-  }
-
-  .home-intro__band-wrap {
-    margin-top: 72px;
-  }
-
-  .home-intro__band-frame {
-    height: 360px;
+  .home-intro__pill {
+    height: 0.7em;
   }
 }
 
