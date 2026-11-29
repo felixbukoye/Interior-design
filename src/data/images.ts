@@ -81,6 +81,30 @@ export const images = {
     height: 1024,
     alt: "A hand-thrown ceramic pendant glowing warmly against a cream limewash wall at dusk",
   },
+  testimonialSageChair: {
+    src: "/images/testimonial-sage-chair.jpg",
+    width: 1024,
+    height: 1536,
+    alt: "A vivid burnt-amber velvet armchair against a soft sage-green wall, with a brass side table and a large framed artwork",
+  },
+  testimonialOliveNook: {
+    src: "/images/testimonial-olive-nook.jpg",
+    width: 1024,
+    height: 1536,
+    alt: "A deep olive-green bouclé armchair with a folded cream throw in a warm limewash reading nook under late afternoon light",
+  },
+  avatarAmaka: {
+    src: "/images/avatar-amaka.jpg",
+    width: 1254,
+    height: 1254,
+    alt: "Portrait of Amaka Eze",
+  },
+  avatarTunde: {
+    src: "/images/avatar-tunde.jpg",
+    width: 1254,
+    height: 1254,
+    alt: "Portrait of Tunde Alabi",
+  },
 } as const satisfies Record<string, SiteImage>;
 
 export type ImageKey = keyof typeof images;
