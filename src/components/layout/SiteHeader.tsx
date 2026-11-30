@@ -263,18 +263,13 @@ export function SiteHeader({ tone = "cream" }: SiteHeaderProps) {
     };
   }, [cancelHover, closeAll, closeDesktop, closeMobile]);
 
-  // ScrollTrigger provides direction; keep an open menu visible while the
-  // visitor is interacting with it. Reduced-motion users keep a stable bar.
+  // The header stays fixed on screen at all times. ScrollTrigger only
+  // flips the glassmorphism state once the page has scrolled a little.
   useGSAP(
     () => {
       const header = headerRef.current;
       if (!header) return;
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-      const move = gsap.quickTo(header, "yPercent", { duration: 0.42, ease: "power3.out" });
-      showHeaderRef.current = () => {
-        if (reduceMotion.matches) gsap.set(header, { yPercent: 0 });
-        else move(0);
-      };
+      showHeaderRef.current = () => gsap.set(header, { yPercent: 0 });
       const updateBackground = () => {
         header.dataset.scrolled = window.scrollY > 80 ? "true" : "false";
       };
@@ -282,21 +277,10 @@ export function SiteHeader({ tone = "cream" }: SiteHeaderProps) {
       const trigger = ScrollTrigger.create({
         start: 0,
         end: "max",
-        onUpdate: (self) => {
-          updateBackground();
-          if (reduceMotion.matches) {
-            gsap.set(header, { yPercent: 0 });
-          } else {
-            const hide = self.scroll() > 80 && self.direction === 1 && !activeMenuRef.current && !mobileOpenRef.current;
-            move(hide ? -110 : 0);
-          }
-        },
+        onUpdate: updateBackground,
       });
-      const onMotionChange = () => showHeaderRef.current();
-      reduceMotion.addEventListener("change", onMotionChange);
       return () => {
         trigger.kill();
-        reduceMotion.removeEventListener("change", onMotionChange);
         showHeaderRef.current = () => {};
       };
     },

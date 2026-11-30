@@ -24,15 +24,9 @@ export const site = {
     line3: "Nigeria",
   },
   hours: "Studio visits by appointment, Monday to Friday",
-  /**
-   * Home introduction figures. Placeholders until the studio's numbers are
-   * confirmed: "XX" reads as masked digits that fill in like a counter when
-   * the stat cards enter view. Swap real digits (e.g. "120") into `value` and
-   * the same component counts up from zero instead.
-   */
   stats: [
-    { value: "[XX]", suffix: "+", label: "projects completed" },
-    { value: "[XX]", label: "years of experience" },
+    { value: "200", suffix: "+", label: "projects completed" },
+    { value: "10", label: "years of experience" },
   ],
   social: {
     instagram: "https://www.instagram.com/edeninteriors",
@@ -48,10 +42,9 @@ export const site = {
 // Footer copy. Kept here so the studio can edit wording and microcopy
 // without touching components.
 export const footer = {
-  taglineLine1: "Considered spaces.",
-  taglineLine2: "Lasting impressions.",
+  taglineLine1: "Subscribe to our",
+  taglineLine2: "Newsletters.",
   newsletter: {
-    copy: "Design notes, project reveals and quiet inspiration. Once a month. Never noise.",
     labels: { firstName: "First name", email: "Email address" },
     button: "Subscribe",
     success: "Thank you. You are on the list.",

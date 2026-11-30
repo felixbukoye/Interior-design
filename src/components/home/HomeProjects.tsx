@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { projects } from "@/data/projects";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { Draggable, Flip } from "@/lib/gsap-advanced";
+import { Flip } from "@/lib/gsap-advanced";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 
@@ -87,13 +87,12 @@ function flipToFullscreen(source: HTMLImageElement, done: () => void) {
 /**
  * The home featured projects showcase: a cream header row with the "View All
  * Projects" call to action, three tall portrait cards with gold caption
- * lines, and prev/next controls that drive the draggable slider below
- * 1024px. Motion is transform-, opacity- and clip-only; reduced-motion users
- * get plain fades and native horizontal scrolling.
+ * lines, and prev/next controls that drive the native snap-scrolling row
+ * below 1024px. Motion is transform- and opacity-only; reduced-motion
+ * users get plain fades.
  */
 export function HomeProjects() {
   const rootRef = useRef<HTMLElement>(null);
-  const didDragRef = useRef(false);
   const router = useRouter();
 
   // Cards rise into place while their photographs clip open, staggered
@@ -103,7 +102,6 @@ export function HomeProjects() {
       const root = rootRef.current;
       if (!root) return;
       const cards = gsap.utils.toArray<HTMLElement>("[data-project-card]", root);
-      const medias = gsap.utils.toArray<HTMLElement>("[data-project-media]", root);
       const track = root.querySelector<HTMLElement>("[data-projects-track]");
       if (!track || cards.length === 0) return;
 
@@ -113,25 +111,21 @@ export function HomeProjects() {
         gsap.set(cards, { autoAlpha: 0 });
         gsap.to(cards, {
           autoAlpha: 1,
-          duration: 0.7,
-          stagger: 0.12,
+          duration: 0.6,
+          stagger: 0.05,
           scrollTrigger: { trigger: track, start: "top 85%", once: true },
         });
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.set(cards, { y: 56, autoAlpha: 0 });
-        gsap.set(medias, { clipPath: "inset(100% 0 0 0 round 6px)" });
-        gsap
-          .timeline({
-            scrollTrigger: { trigger: track, start: "top 85%", once: true },
-            onComplete: () => {
-              gsap.set(cards, { clearProps: "transform,opacity,visibility" });
-              gsap.set(medias, { clearProps: "clipPath" });
-            },
-          })
-          .to(cards, { y: 0, autoAlpha: 1, duration: 1, ease: "soft", stagger: 0.12 }, 0)
-          .to(medias, { clipPath: "inset(0% 0 0 0 round 6px)", duration: 1.15, ease: "soft", stagger: 0.12 }, 0);
+        // Slide in from above and fade in — no delay, almost no stagger.
+        gsap.set(cards, { y: -56, autoAlpha: 0 });
+        gsap.timeline({
+          scrollTrigger: { trigger: track, start: "top 85%", once: true },
+          onComplete: () => {
+            gsap.set(cards, { clearProps: "transform,opacity,visibility" });
+          },
+        }).to(cards, { y: 0, autoAlpha: 1, duration: 0.7, ease: "soft", stagger: 0.05 }, 0);
       });
 
       return () => mm.revert();
@@ -231,8 +225,8 @@ export function HomeProjects() {
     { scope: rootRef },
   );
 
-  // Below 1024px the row becomes a draggable slider with inertia and
-  // snapping; the arrows and the 1/3 counter move it one card at a time.
+  // Below 1024px the row snap-scrolls natively; the arrows and the 1/3
+  // counter move it one card at a time.
   useGSAP(
     () => {
       const root = rootRef.current;
@@ -244,8 +238,7 @@ export function HomeProjects() {
       const counter = root.querySelector<HTMLElement>("[data-projects-counter]");
       if (!track || cards.length === 0 || !prev || !next || !counter) return;
 
-      const minXFor = () => Math.min(0, track.clientWidth - track.scrollWidth);
-      const snapsFor = () => cards.map((card) => Math.max(minXFor(), -card.offsetLeft));
+      const snapsFor = () => cards.map((card) => card.offsetLeft);
       const nearestIndex = (values: number[], value: number) => {
         let best = 0;
         for (let i = 1; i < values.length; i += 1) {
@@ -254,101 +247,34 @@ export function HomeProjects() {
         return best;
       };
 
-      const mm = gsap.matchMedia();
-      let draggable: Draggable | null = null;
-      let dragResetTimer: ReturnType<typeof setTimeout> | undefined;
-
-      const getPos = () => (draggable ? draggable.x : -track.scrollLeft);
       const renderCounter = () => {
-        const index = nearestIndex(snapsFor(), getPos());
+        const index = nearestIndex(snapsFor(), track.scrollLeft);
         counter.textContent = `${index + 1}/${cards.length}`;
         return index;
       };
 
-      const goTo = (x: number) => {
-        if (draggable) {
-          gsap.to(track, {
-            x,
-            duration: 0.65,
-            ease: "luxe",
-            onUpdate: () => draggable?.update(),
-            onComplete: renderCounter,
-          });
-        } else {
-          track.scrollTo({ left: -x, behavior: "smooth" });
-        }
-      };
-
       const step = (delta: number) => {
         const snaps = snapsFor();
-        const index = nearestIndex(snaps, getPos());
+        const index = nearestIndex(snaps, track.scrollLeft);
         const target = Math.min(Math.max(index + delta, 0), snaps.length - 1);
-        goTo(snaps[target]);
+        track.scrollTo({ left: snaps[target], behavior: "smooth" });
       };
 
       const onPrev = () => step(-1);
       const onNext = () => step(1);
       const onScroll = () => renderCounter();
+      const onResize = () => renderCounter();
       prev.addEventListener("click", onPrev);
       next.addEventListener("click", onNext);
       track.addEventListener("scroll", onScroll, { passive: true });
-
-      mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
-        const [instance] = Draggable.create(track, {
-          type: "x",
-          inertia: true,
-          edgeResistance: 0.85,
-          dragResistance: 0.1,
-          bounds: { minX: minXFor(), maxX: 0 },
-          cursor: "grab",
-          activeCursor: "grabbing",
-          snap: {
-            x: (value: number) => {
-              const snaps = snapsFor();
-              return snaps[nearestIndex(snaps, value)];
-            },
-          },
-          onDragStart(this: Draggable) {
-            didDragRef.current = true;
-            const active = cards[nearestIndex(snapsFor(), this.x)];
-            gsap.to(active, { scale: 0.97, duration: 0.3, ease: "power2.out" });
-          },
-          onDragEnd(this: Draggable) {
-            const active = cards[nearestIndex(snapsFor(), this.x)];
-            gsap.to(active, { scale: 1, duration: 0.45, ease: "power2.out" });
-            renderCounter();
-            dragResetTimer = setTimeout(() => {
-              didDragRef.current = false;
-            }, 350);
-          },
-          onThrowComplete() {
-            gsap.to(cards, { scale: 1, duration: 0.45, ease: "power2.out" });
-            renderCounter();
-          },
-        });
-        draggable = instance ?? null;
-
-        return () => {
-          clearTimeout(dragResetTimer);
-          draggable?.kill();
-          draggable = null;
-          gsap.set(track, { clearProps: "transform" });
-          gsap.set(cards, { clearProps: "transform" });
-        };
-      });
-
-      const onResize = () => {
-        draggable?.applyBounds({ minX: minXFor(), maxX: 0 });
-        renderCounter();
-      };
       window.addEventListener("resize", onResize);
+      renderCounter();
 
       return () => {
         prev.removeEventListener("click", onPrev);
         next.removeEventListener("click", onNext);
         track.removeEventListener("scroll", onScroll);
         window.removeEventListener("resize", onResize);
-        mm.revert();
       };
     },
     { scope: rootRef },
@@ -357,10 +283,6 @@ export function HomeProjects() {
   // Clicking a card flips its photograph to full screen before routing to
   // the projects archive. Reduced-motion and touch users navigate directly.
   const handleCardClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (didDragRef.current) {
-      event.preventDefault();
-      return;
-    }
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

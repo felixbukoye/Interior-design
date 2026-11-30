@@ -1,9 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { images } from "@/data/images";
 import { featuredProjects } from "@/data/projects";
 import { site } from "@/data/site";
 import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
@@ -12,6 +11,15 @@ import { useMotion } from "@/components/motion/MotionProvider";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 
+const ROTATION_INTERVAL_MS = 10_000;
+const INFO_FADE_MS = 350;
+
+/**
+ * The projects cycled through the hero: image and the "Latest project"
+ * overview crossfade into the next one every ten seconds.
+ */
+const heroSlides = featuredProjects.slice(0, 3);
+
 /**
  * The home opening is rendered in its final layout on the server. Motion
  * changes only transforms, opacity and the photo's clip-path, so neither the
@@ -19,7 +27,29 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
  */
 export function HomeHero() {
   const heroRef = useRef<HTMLElement>(null);
+  const fadeTimerRef = useRef<number | undefined>(undefined);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [infoFading, setInfoFading] = useState(false);
   const { isReady } = useMotion();
+
+  // Rotate the photograph and the project overview every ten seconds.
+  // The crossfade is opacity-only, so reduced-motion users see an
+  // instant swap instead of an animation.
+  useEffect(() => {
+    const rotate = () => {
+      setInfoFading(true);
+      window.clearTimeout(fadeTimerRef.current);
+      fadeTimerRef.current = window.setTimeout(() => {
+        setActiveSlide((current) => (current + 1) % heroSlides.length);
+        setInfoFading(false);
+      }, INFO_FADE_MS);
+    };
+    const interval = window.setInterval(rotate, ROTATION_INTERVAL_MS);
+    return () => {
+      window.clearInterval(interval);
+      window.clearTimeout(fadeTimerRef.current);
+    };
+  }, []);
 
   useGSAP(
     () => {
@@ -166,17 +196,22 @@ export function HomeHero() {
         >
           <span className="home-hero__image-reveal" data-hero-reveal>
             <span className="home-hero__image-motion" data-hero-image>
-              <Image
-                src={images.heroLounge.src}
-                alt={images.heroLounge.alt}
-                fill
-                sizes="100vw"
-                preload
-                fetchPriority="high"
-                loading="eager"
-                style={{ objectFit: "cover", objectPosition: "center 55%" }}
-                onLoad={() => ScrollTrigger.refresh()}
-              />
+              {heroSlides.map((project, index) => (
+                <Image
+                  key={project.slug}
+                  src={project.image.src}
+                  alt={index === activeSlide ? project.image.alt : ""}
+                  fill
+                  sizes="100vw"
+                  preload={index === 0}
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  aria-hidden={index !== activeSlide}
+                  className={`home-hero__slide${index === activeSlide ? " is-active" : ""}`}
+                  style={{ objectFit: "cover", objectPosition: "center 55%" }}
+                  onLoad={() => ScrollTrigger.refresh()}
+                />
+              ))}
             </span>
           </span>
         </Link>
@@ -204,19 +239,21 @@ export function HomeHero() {
           </Magnetic>
         </div>
 
-        <Link href="/projects" className="home-hero__info" data-tone="espresso" data-lenis-prevent>
-          <dl className="shell home-hero__info-content">
+        <Link href="/projects" className="home-hero__info" data-tone="espresso">
+          <dl
+            className={`shell home-hero__info-content${infoFading ? " home-hero__info-content--fading" : ""}`}
+          >
             <div className="home-hero__info-cell">
               <dt>Latest Project</dt>
-              <dd data-hero-value>{featuredProjects[0].name}</dd>
+              <dd data-hero-value>{heroSlides[activeSlide].name}</dd>
             </div>
             <div className="home-hero__info-cell">
               <dt>Type</dt>
-              <dd data-hero-value>Residential</dd>
+              <dd data-hero-value>{heroSlides[activeSlide].type}</dd>
             </div>
             <div className="home-hero__info-cell home-hero__info-cell--last">
               <dt>Location</dt>
-              <dd data-hero-value>{site.city}</dd>
+              <dd data-hero-value>{heroSlides[activeSlide].location.split(",").pop()?.trim()}</dd>
               <ArrowIcon className="home-hero__info-arrow" />
             </div>
           </dl>

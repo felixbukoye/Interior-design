@@ -264,13 +264,6 @@ export function HomeIntro() {
   return (
     <section ref={rootRef} className="home-intro section" aria-labelledby="home-intro-heading" data-home-intro>
       <div className="shell">
-        {/* Eyebrow: muted caps with a hairline out to each container edge. */}
-        <p className="home-intro__eyebrow">
-          <span className="home-intro__hairline" aria-hidden="true" />
-          <span>Welcome to {site.name}</span>
-          <span className="home-intro__hairline" aria-hidden="true" />
-        </p>
-
         {/* Two authored lines: ink above, gold below, photo pills inline. */}
         <h2 id="home-intro-heading" className="home-intro__headline" data-intro-headline>
           <span className="home-intro__line">
@@ -331,31 +324,21 @@ export function HomeIntro() {
             </div>
           </div>
 
-          {/* B — text card: the long paragraph left, support copy and the ink
-              pill button right (below on smaller screens). */}
+          {/* B — text card: one short statement with the inline pill
+              button beneath it. */}
           <div className="home-intro__card home-intro__card--text" data-intro-card data-intro-card-b>
             <div className="home-intro__card-clip" data-intro-clip>
-              <div className="home-intro__text-grid">
+              <div className="home-intro__text-body">
                 <p className="home-intro__p1" data-intro-p1>
                   Great interiors are not about more. They are about the right
-                  things, placed with care. We combine clean modern lines,
-                  natural materials and thoughtful lighting to create spaces
-                  that feel calm, look timeless and work for the way you
-                  actually live.
+                  things, placed with care.
                 </p>
-                <div className="home-intro__text-side">
-                  <p className="home-intro__p2">
-                    From the first sketch to the final styling, we handle every
-                    detail so you can enjoy the result without the stress of the
-                    process.
-                  </p>
-                  <Link href={HREF} className="home-intro__pill-btn">
-                    <span>{LABEL}</span>
-                    <span className="home-intro__pill-btn-circle" aria-hidden="true">
-                      <ArrowIcon />
-                    </span>
-                  </Link>
-                </div>
+                <Link href={HREF} className="home-intro__pill-btn">
+                  <span>{LABEL}</span>
+                  <span className="home-intro__pill-btn-circle" aria-hidden="true">
+                    <ArrowIcon />
+                  </span>
+                </Link>
               </div>
             </div>
           </div>

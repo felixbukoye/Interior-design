@@ -306,7 +306,6 @@ export function SiteFooter({ initialYear }: { initialYear: number }) {
             </h2>
 
             <div className="footer-card">
-              <p className="footer-card__copy">{content.newsletter.copy}</p>
               <NewsletterForm />
             </div>
           </div>
