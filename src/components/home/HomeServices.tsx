@@ -322,18 +322,6 @@ export function HomeServices() {
                 </sup>
               </Link>
             ))}
-            {disciplines.map((discipline, index) => (
-              <span
-                key={`${discipline.name}-duplicate`}
-                className="svc-index__word svc-index__word--duplicate"
-                aria-hidden="true"
-              >
-                {discipline.name}
-                <sup className="svc-index__count" data-services-count>
-                  {String(index + 1).padStart(2, "0")}
-                </sup>
-              </span>
-            ))}
           </div>
         </div>
       </div>

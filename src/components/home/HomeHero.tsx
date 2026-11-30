@@ -86,20 +86,27 @@ export function HomeHero() {
         // Wait for that lift on a full load; client navigation needs no wait.
         const start = intro && getComputedStyle(intro).display !== "none" ? 0.5 : 0;
         let headingRevealed = false;
+        // The headline detonates: characters burst up through their masks
+        // with random rotations and a chaotic random-order stagger.
+        heading.setAttribute("aria-label", heading.textContent ?? "");
         const split = SplitText.create(heading, {
-          type: "lines",
-          mask: "lines",
-          linesClass: "split-line",
+          type: "chars",
+          mask: "chars",
+          charsClass: "hero-char",
           autoSplit: true,
           onSplit(self) {
             gsap.set(heading, { opacity: 1 });
+            self.chars.forEach((char) => char.setAttribute("aria-hidden", "true"));
             // Re-measure on resize without replaying an already-seen reveal.
             if (headingRevealed) return;
-            return gsap.from(self.lines, {
-              yPercent: 115,
-              duration: 1.05,
-              ease: "soft",
-              stagger: 0.1,
+            return gsap.from(self.chars, {
+              yPercent: 128,
+              rotation: () => gsap.utils.random(-32, 32),
+              scale: 0.2,
+              autoAlpha: 0,
+              duration: 1.2,
+              ease: "back.out(1.9)",
+              stagger: { each: 0.028, from: "random" },
               delay: start,
               onComplete: () => { headingRevealed = true; },
             });

@@ -174,57 +174,6 @@ export function HomeProjects() {
     { scope: rootRef },
   );
 
-  // A gold "View" badge trails the cursor over the cards on fine pointers.
-  useGSAP(
-    () => {
-      const root = rootRef.current;
-      if (!root) return;
-      const badge = root.querySelector<HTMLElement>("[data-projects-view]");
-      const track = root.querySelector<HTMLElement>("[data-projects-track]");
-      const cards = gsap.utils.toArray<HTMLElement>("[data-project-card]", root);
-      if (!badge || !track || cards.length === 0) return;
-
-      const mm = gsap.matchMedia();
-
-      mm.add(
-        "(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
-        () => {
-          const xTo = gsap.quickTo(badge, "x", { duration: 0.35, ease: "power3" });
-          const yTo = gsap.quickTo(badge, "y", { duration: 0.35, ease: "power3" });
-
-          const onMove = (event: PointerEvent) => {
-            xTo(event.clientX - 44);
-            yTo(event.clientY - 44);
-          };
-          const show = () => {
-            gsap.to(badge, { autoAlpha: 1, duration: 0.3, ease: "power2.out" });
-          };
-          const hide = () => {
-            gsap.to(badge, { autoAlpha: 0, duration: 0.25, ease: "power2.out" });
-          };
-
-          track.addEventListener("pointermove", onMove);
-          track.addEventListener("pointerleave", hide);
-          const enters = cards.map((card) => {
-            const onEnter = () => show();
-            card.addEventListener("pointerenter", onEnter);
-            return () => card.removeEventListener("pointerenter", onEnter);
-          });
-
-          return () => {
-            track.removeEventListener("pointermove", onMove);
-            track.removeEventListener("pointerleave", hide);
-            enters.forEach((cleanup) => cleanup());
-            gsap.set(badge, { clearProps: "transform,opacity,visibility" });
-          };
-        },
-      );
-
-      return () => mm.revert();
-    },
-    { scope: rootRef },
-  );
-
   // Below 1024px the row snap-scrolls natively; the arrows and the 1/3
   // counter move it one card at a time.
   useGSAP(
@@ -309,7 +258,7 @@ export function HomeProjects() {
         <div className="home-projects__head">
           <div>
             <h2 id="home-projects-heading" className="home-projects__title" data-projects-title>
-              Selected work
+              Featured Projects
             </h2>
             <p className="home-projects__sub" data-projects-sub>
               Spaces we are proud to have shaped.
@@ -323,7 +272,7 @@ export function HomeProjects() {
         {/* Three portrait cards; below 1024px this row is the drag track. */}
         <div className="home-projects__track" data-projects-track>
           {featuredCards.map(({ project, category, description, city }) => (
-            <article className="prj-card" data-project-card key={project.slug}>
+            <article className="prj-card" data-project-card data-cursor="View" key={project.slug}>
               <div className="prj-card__media" data-project-media>
                 <div className="prj-card__zoom" data-project-zoom>
                   <Image
@@ -378,10 +327,6 @@ export function HomeProjects() {
         </div>
       </div>
 
-      {/* "View" cursor badge for the cards (fine pointers only). */}
-      <div className="prj-view-cursor" data-projects-view aria-hidden="true">
-        View
-      </div>
     </section>
   );
 }

@@ -1417,10 +1417,18 @@ html.intro-active body {
   max-width: 18ch;
   margin: 0;
   font-family: var(--font-urbanist), system-ui, sans-serif;
-  font-size: clamp(48px, 5.2vw, 76px);
-  font-weight: 500;
+  font-size: clamp(56px, 6vw, 92px);
+  font-weight: 600;
   letter-spacing: -0.02em;
-  line-height: 1.08;
+  line-height: 1.06;
+}
+
+/* Character masks for the headline burst. */
+.hero-char-mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
 }
 
 /* Optical top alignment against the display caps of the headline. */
@@ -1673,7 +1681,7 @@ html.intro-active body {
 
 @media (max-width: 767px) {
   .home-hero__title {
-    font-size: 44px;
+    font-size: 52px;
   }
 
   .home-hero__actions {
@@ -1714,9 +1722,9 @@ html.intro-active body {
 .home-intro__headline {
   margin: 0 0 72px;
   font-family: var(--font-urbanist), system-ui, sans-serif;
-  font-size: clamp(56px, 8.4vw, 124px);
-  font-weight: 500;
-  line-height: 0.98;
+  font-size: clamp(44px, 6.6vw, 100px);
+  font-weight: 400;
+  line-height: 0.92;
   letter-spacing: -0.03em;
   text-transform: uppercase;
 }
@@ -1794,6 +1802,21 @@ html.intro-active body {
 .home-intro__stat--espresso {
   grid-column: 9 / span 4;
   grid-row: 2;
+}
+
+/* Responsive image swap for the approach frame (portrait on desktop). */
+.home-intro__image-swap--desktop {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .home-intro__image-swap--mobile {
+    display: none;
+  }
+
+  .home-intro__image-swap--desktop {
+    display: contents;
+  }
 }
 
 /* ---- Card A: image card with a notched bottom-right corner ---- */
@@ -2037,7 +2060,7 @@ html.intro-active body {
 
 @media (max-width: 767px) {
   .home-intro__headline {
-    font-size: 44px;
+    font-size: 38px;
   }
 
   .home-intro__pill {
@@ -2323,7 +2346,7 @@ html.intro-active body {
   background-color: #1f1c19;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 24px;
-  padding: 40px;
+  padding: 28px;
 }
 
 /* ---- Newsletter form ---- */
@@ -2873,7 +2896,7 @@ html.intro-active body {
   }
 
   .footer-card {
-    padding: 24px;
+    padding: 20px;
   }
 
   .footer-wordmark {
@@ -3164,13 +3187,9 @@ html.intro-active body {
   row-gap: 4px;
 }
 
-/* The row is a passthrough on desktop; duplicates are mobile-only. */
+/* The row passes through on desktop; on mobile it becomes the marquee track. */
 .svc-index__row {
   display: contents;
-}
-
-.svc-index__word--duplicate {
-  display: none;
 }
 
 .svc-index__word {
@@ -3233,12 +3252,15 @@ html.intro-active body {
     margin-bottom: 40px;
   }
 
-  /* Cards become a horizontal carousel with a peek of the next card. */
+  /* Edge-to-edge horizontal carousel: extends past the shell padding so
+     cards flow in from the right with no margin cut; snap-align starts. */
   .home-services__cards {
     display: flex;
     gap: 16px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    margin-inline: -1.5rem;
+    padding-inline: 1.5rem;
     padding-bottom: 4px;
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -3265,11 +3287,7 @@ html.intro-active body {
     width: max-content;
     flex-wrap: nowrap;
     gap: 36px;
-    animation: svc-index-marquee 22s linear infinite;
-  }
-
-  .svc-index__word--duplicate {
-    display: block;
+    animation: svc-index-drift 16s ease-in-out infinite alternate;
   }
 
   .svc-index__preview {
@@ -3277,13 +3295,13 @@ html.intro-active body {
   }
 }
 
-@keyframes svc-index-marquee {
+@keyframes svc-index-drift {
   from {
     transform: translateX(0);
   }
 
   to {
-    transform: translateX(-50%);
+    transform: translateX(calc(-100% + 100vw));
   }
 }
 
@@ -3433,9 +3451,10 @@ html.intro-active body {
 
 }
 
-/* A faint dark-brown wash over the active card only; the rest stay clean. */
+/* A faint dark-brown wash over the image frame only; the caption text
+   beneath stays clean, and unselected cards stay clean. */
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
-  .prj-card::after {
+  .prj-card__media::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -3446,8 +3465,8 @@ html.intro-active body {
     pointer-events: none;
   }
 
-  .prj-card:hover::after,
-  .prj-card:focus-within::after {
+  .prj-card:hover .prj-card__media::after,
+  .prj-card:focus-within .prj-card__media::after {
     background: rgba(34, 27, 22, 0.36);
   }
 }
@@ -3499,30 +3518,6 @@ html.intro-active body {
   color: var(--color-ink);
 }
 
-/* The gold "View" badge that trails the cursor over the cards. */
-.prj-view-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 40;
-  width: 88px;
-  height: 88px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--color-gold);
-  color: var(--color-ink);
-  font-family: var(--font-urbanist), system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  will-change: transform;
-}
-
 /* Full-screen flip overlay used when a card is clicked. */
 .prj-flip {
   position: fixed;
@@ -3553,6 +3548,13 @@ html.intro-active body {
     overscroll-behavior-x: contain;
   }
 
+  @media (max-width: 767px) {
+    .home-projects__track {
+      margin-inline: -1.5rem;
+      padding-inline: 1.5rem;
+    }
+  }
+
   .home-projects__track::-webkit-scrollbar {
     display: none;
   }
@@ -3577,15 +3579,6 @@ html.intro-active body {
     margin-bottom: 40px;
   }
 
-  .prj-view-cursor {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .prj-view-cursor {
-    display: none;
-  }
 }
 
 /* ------------------------------------------------------------------ *

@@ -35,6 +35,12 @@ export const images = {
     height: 1435,
     alt: "A folk-art reading corner with a dark daybed, a burnt-orange lounge chair, a framed folk ornament and tall black bookshelves",
   },
+  approachCurvedSofa: {
+    src: "/images/approach-curved-sofa.jpg",
+    width: 2114,
+    height: 3072,
+    alt: "A dark sculptural lounge with a curved black sofa, burnt-orange cushions, sheer curtains and an orange-striped woven rug",
+  },
   projectKitchen: {
     src: "/images/vermilion-dusk-corner.jpg",
     width: 2200,

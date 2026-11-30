@@ -176,7 +176,7 @@ export const routeMeta: RouteMeta[] = [
   {
     href: "/projects",
     title: "Projects",
-    eyebrow: "Selected work",
+    eyebrow: "Featured Projects",
     description:
       "Homes, hospitality and workplaces from the last few years — each one photographed in the light it was designed for.",
     note: "Eight recent projects across Lagos, from Lekki to Eko Atlantic.",
