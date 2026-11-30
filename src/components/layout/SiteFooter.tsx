@@ -498,6 +498,17 @@ export function SiteFooter({ initialYear }: { initialYear: number }) {
             <p className="footer-legal__copyright">
               © {year} {studioName}. All rights reserved.
             </p>
+            <p className="footer-legal__developed">
+              Developed by{" "}
+              <a
+                href="https://www.xploitstudios.com"
+                className="footer-legal__developed-link"
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                Xploit Studios
+              </a>
+            </p>
             <div className="footer-legal__right">
               <nav className="footer-legal__links" aria-label="Legal">
                 <Link href={content.newsletter.privacyHref} className="footer-link footer-legal__link">
