@@ -108,7 +108,7 @@ test.describe("server rendering and hydration", () => {
       }
     });
 
-    for (const route of ["/", "/services", "/projects/lekki-residence"]) {
+    for (const route of ["/", "/services", "/projects/mount-royal-residence"]) {
       await page.goto(route);
       await waitForHeader(page);
       await expect(page.locator("body")).toHaveAttribute("data-gr-ext-installed", "");

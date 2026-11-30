@@ -7,8 +7,8 @@ const quotes = [
   "Professional, creative and completely stress-free. The final result exceeded every expectation.",
 ];
 const people = [
-  { name: "Amaka Eze", role: "Ikoyi, Lagos" },
-  { name: "Tunde Alabi", role: "Studio Lattice" },
+  { name: "Dr. Elise Moreau", role: "Founder & Principal Architect, Atelier Nord — Montreal, QC" },
+  { name: "Sarah Whitfield", role: "Managing Director & CEO, Meridian & Co. — Toronto, ON" },
 ];
 
 const browserErrors = new WeakMap<Page, string[]>();

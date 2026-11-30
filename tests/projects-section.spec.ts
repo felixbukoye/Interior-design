@@ -6,18 +6,18 @@ const viewAll = "View All Projects";
 
 const cards = [
   {
-    name: "Ikoyi Courtyard House",
-    meta: "Residential, Lagos",
+    name: "Westmount Courtyard House",
+    meta: "Residential, Montreal",
     description: "A warm, minimal family home built around natural light and texture.",
   },
   {
-    name: "Olosa Street Kitchen",
-    meta: "Hospitality, Lagos",
+    name: "Mile End Kitchen",
+    meta: "Hospitality, Montreal",
     description: "A contemporary café where stone, timber and soft lighting set the mood.",
   },
   {
-    name: "Adeola Odeku Studio",
-    meta: "Commercial, Lagos",
+    name: "Saint-Laurent Studio",
+    meta: "Commercial, Montreal",
     description: "A workspace designed for focus, collaboration and brand presence.",
   },
 ];

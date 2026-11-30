@@ -4,6 +4,10 @@ import type { SiteImage } from "@/data/images";
 /**
  * The project library. Every entry gets its own page, so a project is added
  * once here and appears in the menus, the project archive and its case study.
+ *
+ * The studio moved from Lagos to Montreal; every project below is a Canadian
+ * one. The previous Lagos library is archived in `src/data/lagos-archive.ts`
+ * so the studio can switch back at any time.
  */
 export type Project = {
   slug: string;
@@ -21,10 +25,10 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    slug: "lekki-residence",
-    name: "Lekki Residence",
+    slug: "mount-royal-residence",
+    name: "Mount Royal Residence",
     type: "Homes",
-    location: "Lekki Phase 1, Lagos",
+    location: "Outremont, Montreal",
     year: "2024",
     summary: "Burnt velvet, bronze and low evening light.",
     description:
@@ -32,10 +36,10 @@ export const projects: Project[] = [
     image: images.heroLounge,
   },
   {
-    slug: "ikoyi-courtyard-house",
-    name: "Ikoyi Courtyard House",
+    slug: "westmount-courtyard-house",
+    name: "Westmount Courtyard House",
     type: "Homes",
-    location: "Ikoyi, Lagos",
+    location: "Westmount, Montreal",
     year: "2023",
     summary: "Mustard velvet, espresso and slow evenings.",
     description:
@@ -43,10 +47,10 @@ export const projects: Project[] = [
     image: images.projectIvoryLiving,
   },
   {
-    slug: "bourdillon-penthouse",
-    name: "Bourdillon Penthouse",
+    slug: "golden-square-mile-penthouse",
+    name: "Golden Square Mile Penthouse",
     type: "Apartments",
-    location: "Bourdillon Road, Ikoyi",
+    location: "Golden Square Mile, Montreal",
     year: "2025",
     summary: "An evening penthouse in obsidian and brass.",
     description:
@@ -54,10 +58,10 @@ export const projects: Project[] = [
     image: images.projectLounge,
   },
   {
-    slug: "eko-atlantic-apartment",
-    name: "Eko Atlantic Apartment",
+    slug: "old-montreal-apartment",
+    name: "Old Montreal Apartment",
     type: "Apartments",
-    location: "Eko Atlantic, Lagos",
+    location: "Old Montreal, Montreal",
     year: "2024",
     summary: "Sculptural white and marigold.",
     description:
@@ -65,21 +69,21 @@ export const projects: Project[] = [
     image: images.projectBedroom,
   },
   {
-    slug: "adeola-odeku-studio",
-    name: "Adeola Odeku Studio",
+    slug: "saint-laurent-studio",
+    name: "Saint-Laurent Studio",
     type: "Offices",
-    location: "Victoria Island, Lagos",
+    location: "Saint-Laurent, Montreal",
     year: "2023",
     summary: "A workplace with a strong point of view.",
     description:
-      "A workspace for a Lagos design agency, planned around focus and hospitality — oxblood walls, a chrome arc lamp and a room that doubles as a gallery for new ideas.",
+      "A workspace for a Montreal creative agency, planned around focus and hospitality — oxblood walls, a chrome arc lamp and a room that doubles as a gallery for new ideas.",
     image: images.projectStudio,
   },
   {
-    slug: "olosa-street-kitchen",
-    name: "Olosa Street Kitchen",
+    slug: "mile-end-kitchen",
+    name: "Mile End Kitchen",
     type: "Restaurants and Cafés",
-    location: "Victoria Island, Lagos",
+    location: "Mile End, Montreal",
     year: "2025",
     summary: "Travertine, oak and morning sun.",
     description:
@@ -87,21 +91,21 @@ export const projects: Project[] = [
     image: images.projectKitchen,
   },
   {
-    slug: "the-ikoyi-house",
-    name: "The Ikoyi House",
+    slug: "old-port-hotel",
+    name: "Old Port Hotel",
     type: "Hotels",
-    location: "Ikoyi, Lagos",
+    location: "Old Port, Montreal",
     year: "2024",
     summary: "Twelve suites in amber and brass.",
     description:
-      "A boutique stay of twelve suites: amber velvet seating, a cluster of perforated brass pendants and layered warm light, designed to feel like the guest is staying in a well-kept Lagos home.",
+      "A boutique stay of twelve suites: amber velvet seating, a cluster of perforated brass pendants and layered warm light, designed to feel like the guest is staying in a well-kept Montreal home.",
     image: images.projectBathroom,
   },
   {
-    slug: "admiralty-way-store",
-    name: "Admiralty Way Store",
+    slug: "saint-paul-store",
+    name: "Saint-Paul Store",
     type: "Retail",
-    location: "Lekki Phase 1, Lagos",
+    location: "Saint-Paul Street, Old Montreal",
     year: "2022",
     summary: "A showroom in deep colour that lets the product speak.",
     description:
