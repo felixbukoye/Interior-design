@@ -311,15 +311,28 @@ export function HomeIntro() {
               </span>
             </Link>
             <div className="home-intro__card-clip" data-intro-clip>
-              <ParallaxImage
-                image={images.introDiningRoom}
-                frameClassName="home-intro__image-frame"
-                sizes="(min-width: 1024px) 30vw, 92vw"
-                priority
-                strength={1}
-                shift={8}
-                scaleFrom={1.15}
-              />
+              {/* Portrait photograph on desktop; the reading corner on smaller screens. */}
+              <span className="home-intro__image-swap home-intro__image-swap--mobile">
+                <ParallaxImage
+                  image={images.introDiningRoom}
+                  frameClassName="home-intro__image-frame"
+                  sizes="(min-width: 1024px) 30vw, 92vw"
+                  priority
+                  strength={1}
+                  shift={8}
+                  scaleFrom={1.15}
+                />
+              </span>
+              <span className="home-intro__image-swap home-intro__image-swap--desktop">
+                <ParallaxImage
+                  image={images.approachCurvedSofa}
+                  frameClassName="home-intro__image-frame"
+                  sizes="(min-width: 1024px) 30vw, 92vw"
+                  strength={1}
+                  shift={6}
+                  scaleFrom={1.15}
+                />
+              </span>
               <p className="home-intro__image-label">{LABEL}</p>
             </div>
           </div>
@@ -348,7 +361,7 @@ export function HomeIntro() {
             <div className="home-intro__card-clip" data-intro-clip>
               <div className="home-intro__stat-glow" data-intro-glow aria-hidden="true" />
               <p className="home-intro__stat-value">
-                <CountUp value={statOne.value} suffix={statOne.suffix} />
+                <CountUp value={statOne.value} suffix={statOne.suffix} duration={1.2} />
               </p>
               <p className="home-intro__stat-label">{statOne.label}</p>
             </div>
@@ -359,7 +372,7 @@ export function HomeIntro() {
             <div className="home-intro__card-clip" data-intro-clip>
               <div className="home-intro__stat-glow" data-intro-glow aria-hidden="true" />
               <p className="home-intro__stat-value">
-                <CountUp value={statTwo.value} />
+                <CountUp value={statTwo.value} duration={1.2} />
               </p>
               <p className="home-intro__stat-label">{statTwo.label}</p>
             </div>

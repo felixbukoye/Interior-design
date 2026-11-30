@@ -107,57 +107,6 @@ export function HomeJournal() {
     { scope: rootRef },
   );
 
-  // A gold "Read" badge trails the cursor over the cards on fine pointers.
-  useGSAP(
-    () => {
-      const root = rootRef.current;
-      if (!root) return;
-      const badge = root.querySelector<HTMLElement>("[data-journal-read]");
-      const grid = root.querySelector<HTMLElement>("[data-journal-grid]");
-      const cards = gsap.utils.toArray<HTMLElement>("[data-journal-card]", root);
-      if (!badge || !grid || cards.length === 0) return;
-
-      const mm = gsap.matchMedia();
-
-      mm.add(
-        "(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
-        () => {
-          const xTo = gsap.quickTo(badge, "x", { duration: 0.35, ease: "power3" });
-          const yTo = gsap.quickTo(badge, "y", { duration: 0.35, ease: "power3" });
-
-          const onMove = (event: PointerEvent) => {
-            xTo(event.clientX - 44);
-            yTo(event.clientY - 44);
-          };
-          const show = () => {
-            gsap.to(badge, { autoAlpha: 1, duration: 0.3, ease: "power2.out" });
-          };
-          const hide = () => {
-            gsap.to(badge, { autoAlpha: 0, duration: 0.25, ease: "power2.out" });
-          };
-
-          grid.addEventListener("pointermove", onMove);
-          grid.addEventListener("pointerleave", hide);
-          const enters = cards.map((card) => {
-            const onEnter = () => show();
-            card.addEventListener("pointerenter", onEnter);
-            return () => card.removeEventListener("pointerenter", onEnter);
-          });
-
-          return () => {
-            grid.removeEventListener("pointermove", onMove);
-            grid.removeEventListener("pointerleave", hide);
-            enters.forEach((cleanup) => cleanup());
-            gsap.set(badge, { clearProps: "transform,opacity,visibility" });
-          };
-        },
-      );
-
-      return () => mm.revert();
-    },
-    { scope: rootRef },
-  );
-
   const [lead, ...rows] = journalPosts;
 
   return (
@@ -176,7 +125,7 @@ export function HomeJournal() {
         </header>
 
         <div className="journal-grid" data-journal-grid>
-          <article className="journal-card journal-card--lead" data-journal-card>
+          <article className="journal-card journal-card--lead" data-journal-card data-cursor="Read">
             <figure className="journal-card__media" data-journal-media>
               <span className="journal-card__zoom" data-journal-zoom>
                 <Image
@@ -226,6 +175,7 @@ export function HomeJournal() {
                 key={post.title}
                 className="journal-card journal-card--row"
                 data-journal-card
+                data-cursor="Read"
               >
                 <figure className="journal-card__media" data-journal-media>
                   <span className="journal-card__zoom" data-journal-zoom>
@@ -274,9 +224,6 @@ export function HomeJournal() {
         </div>
       </div>
 
-      <div className="prj-view-cursor journal-read-cursor" data-journal-read aria-hidden="true">
-        Read
-      </div>
     </section>
   );
 }
