@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { images } from "@/data/images";
@@ -310,17 +310,20 @@ export function HomeServices() {
         <div className="svc-index" data-services-index>
           <div className="svc-index__row">
             {disciplines.map((discipline, index) => (
-              <Link
-                key={discipline.name}
-                href={discipline.href}
-                className="svc-index__word"
-                data-services-word
-              >
-                {discipline.name}
-                <sup className="svc-index__count" data-services-count>
-                  {String(index + 1).padStart(2, "0")}
-                </sup>
-              </Link>
+              <Fragment key={discipline.name}>
+                <Link
+                  href={discipline.href}
+                  className="svc-index__word"
+                  data-services-word
+                >
+                  {discipline.name}
+                  <sup className="svc-index__count" data-services-count>
+                    {String(index + 1).padStart(2, "0")}
+                  </sup>
+                </Link>
+                {/* Forces the second line to start after Commercial on desktop. */}
+                {index === 1 && <span className="svc-index__break" aria-hidden="true" />}
+              </Fragment>
             ))}
           </div>
         </div>

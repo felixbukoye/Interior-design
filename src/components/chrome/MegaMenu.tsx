@@ -32,7 +32,6 @@ function DescribedLink({ item, onNavigate }: { item: DescribedNavLink; onNavigat
     <li data-mega-item>
       <Link href={item.href} onClick={onNavigate} className="mega-link">
         <span className="mega-link__title">{item.label}</span>
-        <span className="mega-link__description">{item.description}</span>
       </Link>
     </li>
   );
@@ -40,7 +39,6 @@ function DescribedLink({ item, onNavigate }: { item: DescribedNavLink; onNavigat
 
 type FeatureCardProps = {
   image: SiteImage;
-  description: string;
   href: string;
   linkText: string;
   open: boolean;
@@ -50,7 +48,7 @@ type FeatureCardProps = {
 };
 
 /** The image moves independently from the card so its edges stay covered. */
-function FeatureCard({ image, description, href, linkText, open, loadImage, onNavigate, eyebrow }: FeatureCardProps) {
+function FeatureCard({ image, href, linkText, open, loadImage, onNavigate, eyebrow }: FeatureCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLDivElement>(null);
 
@@ -103,7 +101,6 @@ function FeatureCard({ image, description, href, linkText, open, loadImage, onNa
       <div className="mega-feature__shade" aria-hidden="true" />
       <div className="mega-feature__content">
         {eyebrow && <p className="mega-feature__eyebrow">{eyebrow}</p>}
-        <p className="mega-feature__text">{description}</p>
         <Link href={href} onClick={onNavigate} className="mega-feature__link">
           <span>{linkText}</span>
           <ArrowIcon className="mega-feature__arrow" />
@@ -132,7 +129,6 @@ function ServicesContent({ open, loadImages, onNavigate }: { open: boolean; load
       <div className="mega-feature-column" data-mega-column>
         <FeatureCard
           image={featuredCaseStudy.image}
-          description={featuredCaseStudy.description}
           href={featuredCaseStudy.href}
           linkText="Read the case study"
           eyebrow="Featured project"
@@ -181,7 +177,6 @@ function ProjectsContent({ open, loadImages, onNavigate }: { open: boolean; load
       <div className="mega-feature-column" data-mega-column>
         <FeatureCard
           image={images.projectLounge}
-          description="Every project begins with a story. Explore ours."
           href="/projects"
           linkText="Explore projects"
           open={open}
@@ -199,7 +194,6 @@ function StudioContent({ loadImages, onNavigate }: { loadImages: boolean; onNavi
       <div className="mega-studio__intro" data-mega-column>
         <p className="mega-label">The studio</p>
         <p className="mega-studio__name">{site.name}</p>
-        <p className="mega-studio__descriptor">{site.descriptor}</p>
       </div>
       <div className="mega-column" data-mega-column>
         <ul className="mega-link-list mega-link-list--studio">

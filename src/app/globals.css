@@ -814,19 +814,6 @@ html.intro-active body {
   transform: scaleX(1);
 }
 
-.mega-link__description {
-  display: block;
-  margin-top: 4px;
-  color: var(--color-muted-on-dark);
-  font-size: 12px;
-  line-height: 1.5;
-  transition: color 300ms ease;
-}
-
-.mega-link:hover .mega-link__description,
-.mega-link:focus-visible .mega-link__description {
-  color: var(--color-cream);
-}
 
 .mega-all-link {
   display: inline-flex;
@@ -899,13 +886,6 @@ html.intro-active body {
   text-transform: uppercase;
 }
 
-.mega-feature__text {
-  font-family: var(--font-urbanist), system-ui, sans-serif;
-  font-size: clamp(19px, 1.5vw, 22px);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-}
 
 .mega-feature__link {
   display: inline-flex;
@@ -1040,12 +1020,6 @@ html.intro-active body {
   line-height: 1.1;
 }
 
-.mega-studio__descriptor {
-  margin-top: 12px;
-  color: var(--color-muted-on-dark);
-  font-size: 12px;
-  line-height: 1.5;
-}
 
 .mega-link-list--studio {
   gap: 25px;
@@ -1417,18 +1391,59 @@ html.intro-active body {
   max-width: 18ch;
   margin: 0;
   font-family: var(--font-urbanist), system-ui, sans-serif;
-  font-size: clamp(56px, 6vw, 92px);
+  font-size: clamp(46px, 5.2vw, 78px);
   font-weight: 600;
   letter-spacing: -0.02em;
-  line-height: 1.06;
+  line-height: 1.08;
 }
 
-/* Character masks for the headline burst. */
-.hero-char-mask {
+/* Two copies of the sentence printed in place: a light-brown underprint
+   and an ink-black overprint. The grid stack wraps both identically, so
+   each glyph lands exactly on top of its twin. */
+.home-hero__stack {
+  display: grid;
+}
+
+.home-hero__layer {
+  grid-area: 1 / 1;
+}
+
+.home-hero__layer--brown {
+  color: var(--color-gold);
+}
+
+.home-hero__layer--ink {
+  color: var(--color-ink);
+}
+
+.home-hero__caret {
+  display: none;
+  width: 0.075em;
+  height: 0.78em;
+  margin-left: 0.08em;
+  transform: translateY(0.09em);
+  background: var(--color-ink);
+  border-radius: 1px;
+}
+
+.home-hero__caret.is-typing {
   display: inline-block;
-  overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  animation: hero-caret-blink 0.9s steps(1) infinite;
+}
+
+@keyframes hero-caret-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero__caret {
+    display: none !important;
+  }
 }
 
 /* Optical top alignment against the display caps of the headline. */
@@ -1681,7 +1696,7 @@ html.intro-active body {
 
 @media (max-width: 767px) {
   .home-hero__title {
-    font-size: 52px;
+    font-size: 44px;
   }
 
   .home-hero__actions {
@@ -3188,6 +3203,20 @@ html.intro-active body {
 }
 
 /* The row passes through on desktop; on mobile it becomes the marquee track. */
+.svc-index__break {
+  display: none;
+}
+
+/* Two fixed lines on desktop: Residential + Commercial, then
+   Hospitality + Specialist. */
+@media (min-width: 1024px) {
+  .svc-index__break {
+    display: block;
+    flex-basis: 100%;
+    height: 0;
+  }
+}
+
 .svc-index__row {
   display: contents;
 }

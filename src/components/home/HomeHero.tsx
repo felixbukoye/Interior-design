@@ -85,33 +85,27 @@ export function HomeHero() {
         // The provider releases the page partway through the veil's lift.
         // Wait for that lift on a full load; client navigation needs no wait.
         const start = intro && getComputedStyle(intro).display !== "none" ? 0.5 : 0;
-        let headingRevealed = false;
-        // The headline detonates: characters burst up through their masks
-        // with random rotations and a chaotic random-order stagger.
-        heading.setAttribute("aria-label", heading.textContent ?? "");
-        const split = SplitText.create(heading, {
-          type: "chars",
-          mask: "chars",
-          charsClass: "hero-char",
-          autoSplit: true,
-          onSplit(self) {
-            gsap.set(heading, { opacity: 1 });
-            self.chars.forEach((char) => char.setAttribute("aria-hidden", "true"));
-            // Re-measure on resize without replaying an already-seen reveal.
-            if (headingRevealed) return;
-            return gsap.from(self.chars, {
-              yPercent: 128,
-              rotation: () => gsap.utils.random(-32, 32),
-              scale: 0.2,
-              autoAlpha: 0,
-              duration: 1.2,
-              ease: "back.out(1.9)",
-              stagger: { each: 0.028, from: "random" },
-              delay: start,
-              onComplete: () => { headingRevealed = true; },
-            });
-          },
-        });
+        // The headline prints twice in place: it types in light brown and a
+        // hair later the ink-black copy is overprinted on the same glyphs.
+        const layerBrown = heading.querySelector<HTMLElement>("[data-hero-layer-brown]");
+        const layerInk = heading.querySelector<HTMLElement>("[data-hero-layer-ink]");
+        const caret = heading.querySelector<HTMLElement>("[data-hero-caret]");
+        if (!layerBrown || !layerInk) return;
+
+        const splitBrown = SplitText.create(layerBrown, { type: "chars", charsClass: "hero-type-char" });
+        const splitInk = SplitText.create(layerInk, { type: "chars", charsClass: "hero-type-char" });
+
+        gsap.set(heading, { opacity: 1 });
+        gsap.set([...splitBrown.chars, ...splitInk.chars], { autoAlpha: 0 });
+
+        const tl = gsap.timeline({ delay: start });
+        tl.to(splitBrown.chars, { autoAlpha: 1, duration: 0.001, ease: "none", stagger: 0.042 })
+          .to(splitInk.chars, { autoAlpha: 1, duration: 0.001, ease: "none", stagger: 0.042 }, "<0.12");
+        if (caret) {
+          // Show the caret while typing, then retire it shortly after.
+          caret.classList.add("is-typing");
+          tl.call(() => caret.classList.remove("is-typing"), [], "+=1.2");
+        }
 
         const rotation = gsap.to(badgeText, {
           rotation: 360,
@@ -164,7 +158,9 @@ export function HomeHero() {
           velocityReset?.kill();
           velocityTrigger.kill();
           parallaxContext?.revert();
-          split.revert();
+          tl.kill();
+          splitBrown.revert();
+          splitInk.revert();
         };
       });
 
@@ -176,8 +172,12 @@ export function HomeHero() {
   return (
     <section ref={heroRef} className="home-hero" aria-labelledby="home-hero-heading">
       <div className="shell home-hero__intro">
-        <h1 id="home-hero-heading" className="home-hero__title" data-hero-heading>
-          Interiors that feel as good as they look.
+        <h1 id="home-hero-heading" className="home-hero__title" data-hero-heading aria-label="Interiors that feel as good as they look.">
+          <span className="home-hero__stack">
+            <span className="home-hero__layer home-hero__layer--brown" data-hero-layer-brown aria-hidden="true">Interiors that feel as good as they look.</span>
+            <span className="home-hero__layer home-hero__layer--ink" data-hero-layer-ink aria-hidden="true">Interiors that feel as good as they look.</span>
+          </span>
+          <span className="home-hero__caret" data-hero-caret aria-hidden="true" />
         </h1>
 
         <div className="home-hero__side">
