@@ -19,17 +19,17 @@ const ALL_PROJECTS_HREF = "/projects";
  */
 const featuredStories = [
   {
-    slug: "ikoyi-courtyard-house",
+    slug: "westmount-courtyard-house",
     category: "Residential",
     description: "A warm, minimal family home built around natural light and texture.",
   },
   {
-    slug: "olosa-street-kitchen",
+    slug: "mile-end-kitchen",
     category: "Hospitality",
     description: "A contemporary café where stone, timber and soft lighting set the mood.",
   },
   {
-    slug: "adeola-odeku-studio",
+    slug: "saint-laurent-studio",
     category: "Commercial",
     description: "A workspace designed for focus, collaboration and brand presence.",
   },

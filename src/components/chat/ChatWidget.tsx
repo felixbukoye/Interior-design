@@ -41,12 +41,12 @@ const INTENTS: Intent[] = [
   },
   {
     keywords: ["visit", "showroom", "location", "address", "office", "where"],
-    answer: `24 Cooper Road, Ikoyi. Studio visits are by appointment, Monday to Friday.`,
+    answer: `410 Rue de la Commune, Montreal QC. Studio visits are by appointment, Monday to Friday.`,
     link: { label: "Contact the studio", href: "/contact" },
   },
   {
     keywords: ["project", "portfolio", "work", "example", "case stud"],
-    answer: "Homes, hospitality and workplaces across Lagos — each photographed in the light it was designed for.",
+    answer: "Homes, hospitality and workplaces across Canada — each photographed in the light it was designed for.",
     link: { label: "Featured projects", href: "/projects" },
   },
   {

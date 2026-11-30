@@ -8,20 +8,20 @@ export const site = {
   studioName,
   name: studioName,
   descriptor: "Interior Architecture & Design",
-  city: "Lagos",
-  country: "Nigeria",
+  city: "Montreal",
+  country: "Canada",
   founded: "2014",
   tagline: "Quiet, considered interiors for the way you actually live.",
   description:
-    "Eden Interiors is an interior design studio in Lagos creating calm, enduring homes, hospitality spaces and workplaces.",
-  phone: "+234 812 470 6612",
-  phoneHref: "tel:+2348124706612",
+    "Eden Interiors is an interior design studio in Montreal creating calm, enduring homes, hospitality spaces and workplaces.",
+  phone: "+1 514 555 0198",
+  phoneHref: "tel:+15145550198",
   email: "hello@edeninteriors.com",
   emailHref: "mailto:hello@edeninteriors.com",
   address: {
-    line1: "24 Cooper Road, Ikoyi",
-    line2: "Lagos 101233",
-    line3: "Nigeria",
+    line1: "410 Rue de la Commune",
+    line2: "Montreal QC H2Y 3T9",
+    line3: "Canada",
   },
   hours: "Studio visits by appointment, Monday to Friday",
   stats: [
@@ -35,7 +35,7 @@ export const site = {
   },
   seo: {
     titleTemplate: `%s — ${studioName}`,
-    defaultTitle: `${studioName} — Interior Architecture & Design, Lagos`,
+    defaultTitle: `${studioName} — Interior Architecture & Design, Montreal`,
   },
 } as const;
 

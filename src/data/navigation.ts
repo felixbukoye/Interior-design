@@ -98,7 +98,7 @@ export const projectCards = projects.map((project) => ({
 }));
 
 export const featuredCaseStudy = {
-  description: "See how we turned a Lekki family home into a warm, low-lit retreat.",
+  description: "See how we turned a Montreal family home into a warm, low-lit retreat.",
   href: `/projects/${featuredProjects[0].slug}`,
   image: featuredProjects[0].image,
 };

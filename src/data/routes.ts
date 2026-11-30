@@ -179,7 +179,7 @@ export const routeMeta: RouteMeta[] = [
     eyebrow: "Featured Projects",
     description:
       "Homes, hospitality and workplaces from the last few years — each one photographed in the light it was designed for.",
-    note: "Eight recent projects across Lagos, from Lekki to Eko Atlantic.",
+    note: "Eight recent projects across Canada, from Montreal to Vancouver.",
     onward: [
       { label: "Services", href: "/services" },
       { label: "The studio", href: "/studio/about" },
@@ -195,7 +195,7 @@ export const routeMeta: RouteMeta[] = [
         ? `${matching.map((project) => project.name).join(", ")}. Each one designed, drawn and delivered by the studio from first conversation to final styling.`
         : "This collection is being prepared. In the meantime, explore the wider project archive or learn more about our services.",
       note: matching.length
-        ? `${matching.length} ${matching.length === 1 ? "project" : "projects"} in Lagos.`
+        ? `${matching.length} ${matching.length === 1 ? "project" : "projects"} in ${site.city}.`
         : "Project collection coming soon.",
       onward: [
         { label: "All projects", href: "/projects" },
