@@ -756,7 +756,7 @@ html.intro-active body {
   margin-bottom: 23px;
   color: var(--color-gold-hover);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.14em;
   line-height: 1.3;
   text-transform: uppercase;
@@ -786,7 +786,7 @@ html.intro-active body {
   position: relative;
   color: var(--color-cream);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.38;
 }
 
@@ -822,7 +822,7 @@ html.intro-active body {
   margin-top: 25px;
   color: var(--color-cream);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.5;
 }
 
@@ -980,7 +980,7 @@ html.intro-active body {
   gap: 5px;
   margin-top: 12px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.4;
   transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1416,6 +1416,34 @@ html.intro-active body {
   color: var(--color-ink);
 }
 
+/* Mobile-first: the stacked line breaks below; desktop shows the
+   natural-wrapping line with the "as good as" trio glued together. */
+.home-hero__lines--desktop {
+  display: none;
+}
+
+.home-hero__lines--mobile {
+  display: block;
+}
+
+.home-hero__line {
+  display: block;
+}
+
+.home-hero__nb {
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .home-hero__lines--desktop {
+    display: inline;
+  }
+
+  .home-hero__lines--mobile {
+    display: none;
+  }
+}
+
 .home-hero__caret {
   display: none;
   width: 0.075em;
@@ -1696,7 +1724,9 @@ html.intro-active body {
 
 @media (max-width: 767px) {
   .home-hero__title {
-    font-size: 44px;
+    /* The middle mobile line ("that feel as good") must fit the column at
+       every phone width — 10vw keeps it inside 100vw − shell padding. */
+    font-size: min(44px, 10vw);
   }
 
   .home-hero__actions {
@@ -2075,7 +2105,9 @@ html.intro-active body {
 
 @media (max-width: 767px) {
   .home-intro__headline {
-    font-size: 38px;
+    /* A touch larger with roomier lines on small screens. */
+    font-size: 46px;
+    line-height: 1.1;
   }
 
   .home-intro__pill {
@@ -3281,15 +3313,19 @@ html.intro-active body {
     margin-bottom: 40px;
   }
 
-  /* Edge-to-edge horizontal carousel: extends past the shell padding so
-     cards flow in from the right with no margin cut; snap-align starts. */
+  /* The shell's left padding stays; only the right edge bleeds to the
+     screen edge so cards flow in from the right. The first card aligns
+     exactly with the normal left margin — nothing touches the left
+     frame — and the right side carries no padding. */
   .home-services__cards {
     display: flex;
     gap: 16px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    margin-inline: -1.5rem;
-    padding-inline: 1.5rem;
+    margin-inline-start: 0;
+    margin-inline-end: -1.5rem;
+    padding-inline-start: 0;
+    padding-inline-end: 0;
     padding-bottom: 4px;
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -3579,8 +3615,12 @@ html.intro-active body {
 
   @media (max-width: 767px) {
     .home-projects__track {
-      margin-inline: -1.5rem;
-      padding-inline: 1.5rem;
+      /* Left keeps the shell's content margin; the right edge bleeds to
+         the screen edge with no right padding, mirroring the cards row. */
+      margin-inline-start: 0;
+      margin-inline-end: -1.5rem;
+      padding-inline-start: 0;
+      padding-inline-end: 0;
     }
   }
 

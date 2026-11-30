@@ -87,25 +87,42 @@ export function HomeHero() {
         const start = intro && getComputedStyle(intro).display !== "none" ? 0.5 : 0;
         // The headline prints twice in place: it types in light brown and a
         // hair later the ink-black copy is overprinted on the same glyphs.
-        const layerBrown = heading.querySelector<HTMLElement>("[data-hero-layer-brown]");
-        const layerInk = heading.querySelector<HTMLElement>("[data-hero-layer-ink]");
+        // Each colour layer carries a desktop and a mobile line structure;
+        // only the variant matching the current viewport is split and
+        // animated. The other stays untouched plain text, so crossing the
+        // breakpoint after load never leaves hidden characters behind.
         const caret = heading.querySelector<HTMLElement>("[data-hero-caret]");
-        if (!layerBrown || !layerInk) return;
+        const variant = window.matchMedia("(max-width: 767px)").matches ? "mobile" : "desktop";
 
-        const splitBrown = SplitText.create(layerBrown, { type: "chars", charsClass: "hero-type-char" });
-        const splitInk = SplitText.create(layerInk, { type: "chars", charsClass: "hero-type-char" });
+        const setupTypewriter = () => {
+          const layerBrown = heading.querySelector<HTMLElement>(`[data-hero-layer-brown] [data-hero-lines="${variant}"]`);
+          const layerInk = heading.querySelector<HTMLElement>(`[data-hero-layer-ink] [data-hero-lines="${variant}"]`);
+          if (!layerBrown || !layerInk) return () => {};
 
-        gsap.set(heading, { opacity: 1 });
-        gsap.set([...splitBrown.chars, ...splitInk.chars], { autoAlpha: 0 });
+          const splitBrown = SplitText.create(layerBrown, { type: "chars", charsClass: "hero-type-char" });
+          const splitInk = SplitText.create(layerInk, { type: "chars", charsClass: "hero-type-char" });
 
-        const tl = gsap.timeline({ delay: start });
-        tl.to(splitBrown.chars, { autoAlpha: 1, duration: 0.001, ease: "none", stagger: 0.042 })
-          .to(splitInk.chars, { autoAlpha: 1, duration: 0.001, ease: "none", stagger: 0.042 }, "<0.12");
-        if (caret) {
-          // Show the caret while typing, then retire it shortly after.
-          caret.classList.add("is-typing");
-          tl.call(() => caret.classList.remove("is-typing"), [], "+=1.2");
-        }
+          gsap.set(heading, { opacity: 1 });
+          gsap.set([...splitBrown.chars, ...splitInk.chars], { autoAlpha: 0 });
+
+          const tl = gsap.timeline({ delay: start });
+          tl.to(splitBrown.chars, { autoAlpha: 1, duration: 0.001, ease: "none", stagger: 0.042 })
+            .to(splitInk.chars, { autoAlpha: 1, duration: 0.001, ease: "none", stagger: 0.042 }, "<0.12");
+          if (caret) {
+            // Show the caret while typing, then retire it shortly after.
+            caret.classList.add("is-typing");
+            tl.call(() => caret.classList.remove("is-typing"), [], "+=1.2");
+          }
+
+          return () => {
+            tl.kill();
+            splitBrown.revert();
+            splitInk.revert();
+            caret?.classList.remove("is-typing");
+          };
+        };
+
+        const teardownTypewriter = setupTypewriter();
 
         const rotation = gsap.to(badgeText, {
           rotation: 360,
@@ -158,9 +175,7 @@ export function HomeHero() {
           velocityReset?.kill();
           velocityTrigger.kill();
           parallaxContext?.revert();
-          tl.kill();
-          splitBrown.revert();
-          splitInk.revert();
+          teardownTypewriter();
         };
       });
 
@@ -174,8 +189,16 @@ export function HomeHero() {
       <div className="shell home-hero__intro">
         <h1 id="home-hero-heading" className="home-hero__title" data-hero-heading aria-label="Interiors that feel as good as they look.">
           <span className="home-hero__stack">
-            <span className="home-hero__layer home-hero__layer--brown" data-hero-layer-brown aria-hidden="true">Interiors that feel as good as they look.</span>
-            <span className="home-hero__layer home-hero__layer--ink" data-hero-layer-ink aria-hidden="true">Interiors that feel as good as they look.</span>
+            <span className="home-hero__layer home-hero__layer--brown" data-hero-layer-brown aria-hidden="true">
+              {/* Desktop: both "as"s stay on one line (the trio is unbreakable). */}
+              <span className="home-hero__lines home-hero__lines--desktop" data-hero-lines="desktop">Interiors that feel&nbsp;<span className="home-hero__nb">as&nbsp;good&nbsp;as</span>{" "}they look.</span>
+              {/* Mobile: that … good share a line. */}
+              <span className="home-hero__lines home-hero__lines--mobile" data-hero-lines="mobile"><span className="home-hero__line">Interiors</span><span className="home-hero__line">that feel as good</span><span className="home-hero__line">as they look.</span></span>
+            </span>
+            <span className="home-hero__layer home-hero__layer--ink" data-hero-layer-ink aria-hidden="true">
+              <span className="home-hero__lines home-hero__lines--desktop" data-hero-lines="desktop">Interiors that feel&nbsp;<span className="home-hero__nb">as&nbsp;good&nbsp;as</span>{" "}they look.</span>
+              <span className="home-hero__lines home-hero__lines--mobile" data-hero-lines="mobile"><span className="home-hero__line">Interiors</span><span className="home-hero__line">that feel as good</span><span className="home-hero__line">as they look.</span></span>
+            </span>
           </span>
           <span className="home-hero__caret" data-hero-caret aria-hidden="true" />
         </h1>
