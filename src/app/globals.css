@@ -2855,6 +2855,26 @@ html.intro-active body {
   color: rgba(255, 241, 223, 0.55);
 }
 
+.footer-legal__developed {
+  font-size: 13.5px;
+  color: rgba(255, 241, 223, 0.55);
+}
+
+.footer-legal__developed-link {
+  color: var(--color-cream);
+  text-decoration: underline;
+  text-decoration-color: rgba(181, 138, 79, 0.6);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 350ms cubic-bezier(0.65, 0, 0.35, 1), text-decoration-color 350ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.footer-legal__developed-link:hover,
+.footer-legal__developed-link:focus-visible {
+  color: var(--color-gold);
+  text-decoration-color: var(--color-gold);
+}
+
 .footer-legal__right {
   display: flex;
   align-items: center;
