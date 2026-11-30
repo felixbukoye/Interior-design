@@ -5,6 +5,7 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { CursorFollower } from "@/components/motion/CursorFollower";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
+import { ChatWidget } from "@/components/chat/ChatWidget";
 
 type PageShellProps = {
   children: ReactNode;
@@ -27,6 +28,7 @@ export function PageShell({ children, initialYear, headerTone = "cream" }: PageS
       </main>
       <SiteFooter initialYear={initialYear} />
       <CursorFollower />
+      <ChatWidget />
       <div className="grain" aria-hidden="true" />
     </MotionProvider>
   );
