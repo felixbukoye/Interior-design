@@ -26,7 +26,7 @@ export const site = {
   hours: "Studio visits by appointment, Monday to Friday",
   stats: [
     { value: 200, suffix: "+", label: "projects completed" },
-    { value: 10, label: "years of experience" },
+    { value: 20, label: "years of experience" },
   ],
   social: {
     instagram: "https://www.instagram.com/edeninteriors",
