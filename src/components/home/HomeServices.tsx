@@ -7,38 +7,26 @@ import { images } from "@/data/images";
 import type { SiteImage } from "@/data/images";
 import { serviceGroups } from "@/data/navigation";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { Draggable } from "@/lib/gsap-advanced";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 
 const ALL_SERVICES_HREF = "/services";
 
 /**
- * One discipline per service group: the card copy, the photograph and the
- * category's first subpage (where both the card and the index word lead).
+ * One discipline per service group: the photograph and the category's
+ * first subpage (where both the card and the index word lead).
  */
-const disciplineDetails: Record<
-  string,
-  { description: string; image: SiteImage }
-> = {
+const disciplineDetails: Record<string, { image: SiteImage }> = {
   Residential: {
-    description:
-      "Homes designed around your life, from a single room to a complete transformation.",
     image: images.projectIvoryLiving,
   },
   Commercial: {
-    description:
-      "Workspaces and showrooms that strengthen your brand and support your people.",
     image: images.projectStudio,
   },
   Hospitality: {
-    description:
-      "Restaurants, cafés and hotels designed to create atmosphere and drive return visits.",
     image: images.projectBedroom,
   },
   Specialist: {
-    description:
-      "Bespoke furniture, lighting, art and turnkey delivery to complete the vision.",
     image: images.detailLighting,
   },
 };
@@ -46,7 +34,6 @@ const disciplineDetails: Record<
 const disciplines = serviceGroups.map((group) => ({
   name: group.label,
   href: group.links[0].href,
-  count: group.links.length,
   ...disciplineDetails[group.label],
 }));
 
@@ -56,22 +43,19 @@ const disciplines = serviceGroups.map((group) => ({
  * discipline index whose words drift on scroll and summon cursor-following
  * photo previews.
  *
- * The server renders the finished layout; motion only animates transforms,
- * opacity and clip-paths. Reduced-motion users get the section with fades
- * only, and below 768px the cards become a draggable carousel while the
- * index stays static.
+ * The server renders the finished layout; motion only animates transforms
+ * and opacity. Reduced-motion users get the section with fades only, and
+ * below 768px the cards snap horizontally while the index auto-scrolls.
  */
 export function HomeServices() {
   const rootRef = useRef<HTMLElement>(null);
 
-  // Cards arrive with a clip-path reveal growing from the bottom edge while
-  // their images settle from 1.25 to 1, staggered 0.12s apart.
+  // Cards slide down from above and fade in, staggered almost imperceptibly.
   useGSAP(
     () => {
       const root = rootRef.current;
       if (!root) return;
       const cards = gsap.utils.toArray<HTMLElement>("[data-services-card]", root);
-      const imagesIn = gsap.utils.toArray<HTMLElement>("[data-services-media] img", root);
       const track = root.querySelector<HTMLElement>("[data-services-cards]");
       if (!track || cards.length === 0) return;
 
@@ -81,29 +65,23 @@ export function HomeServices() {
         gsap.set(cards, { autoAlpha: 0 });
         gsap.to(cards, {
           autoAlpha: 1,
-          duration: 0.7,
-          stagger: 0.12,
+          duration: 0.6,
+          stagger: 0.05,
           scrollTrigger: { trigger: track, start: "top 85%", once: true },
         });
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // Pre-set so every card waits behind its clip before the reveal.
-        // The images also need their CSS transform transition off while
-        // GSAP owns the transform.
-        gsap.set(cards, { clipPath: "inset(100% 0 0 0 round 6px)" });
-        gsap.set(imagesIn, { scale: 1.25, transition: "none" });
+        gsap.set(cards, { y: -56, autoAlpha: 0 });
         gsap
           .timeline({
             scrollTrigger: { trigger: track, start: "top 85%", once: true },
             onComplete: () => {
-              // Hand transforms back to CSS so hover can zoom the images.
-              gsap.set(cards, { clearProps: "clipPath" });
-              gsap.set(imagesIn, { clearProps: "transform,transition" });
+              // Hand transforms back to CSS so hover can tilt the cards.
+              gsap.set(cards, { clearProps: "transform,opacity,visibility" });
             },
           })
-          .to(cards, { clipPath: "inset(0% 0 0 0 round 6px)", duration: 1.1, ease: "soft", stagger: 0.12 }, 0)
-          .to(imagesIn, { scale: 1, duration: 1.35, ease: "soft", stagger: 0.12 }, 0);
+          .to(cards, { y: 0, autoAlpha: 1, duration: 0.7, ease: "soft", stagger: 0.05 }, 0);
       });
 
       return () => mm.revert();
@@ -160,38 +138,9 @@ export function HomeServices() {
     { scope: rootRef },
   );
 
-  // On small screens the cards become a draggable carousel with a peek of
-  // the next card; native scrolling keeps touch, keyboard and trackpad working.
-  useGSAP(
-    () => {
-      const root = rootRef.current;
-      if (!root) return;
-      const track = root.querySelector<HTMLElement>("[data-services-cards]");
-      if (!track) return;
-
-      const mm = gsap.matchMedia();
-
-      mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
-        const [draggable] = Draggable.create(track, {
-          type: "x",
-          inertia: false,
-          edgeResistance: 0.85,
-          dragResistance: 0.1,
-          allowNativeTouchScrolling: true,
-          cursor: "grab",
-          activeCursor: "grabbing",
-        });
-
-        return () => {
-          draggable?.kill();
-          gsap.set(track, { clearProps: "transform" });
-        };
-      });
-
-      return () => mm.revert();
-    },
-    { scope: rootRef },
-  );
+  // Below 768px the cards snap horizontally with native scrolling, so
+  // touch, keyboard and trackpad all work without a drag layer.
+  // (No JavaScript needed: see .home-services__cards in globals.css.)
 
   // The discipline index: words drift horizontally in alternating
   // directions as the section crosses the viewport.
@@ -266,11 +215,18 @@ export function HomeServices() {
           };
 
           const hide = () => {
-            gsap.to(preview, { autoAlpha: 0, duration: 0.25, ease: "power2.out" });
+            gsap.to(preview, { autoAlpha: 0, duration: 0.2, ease: "power2.out", overwrite: "auto" });
           };
 
+          // Boundary events alone cannot be trusted here: scrolling moves
+          // the section out from under a stationary pointer without firing
+          // pointerleave, which left the photo stuck on screen. Dismissing
+          // on any scroll or wheel closes that hole.
           index.addEventListener("pointermove", onMove);
           index.addEventListener("pointerleave", hide);
+          window.addEventListener("scroll", hide, { passive: true });
+          window.addEventListener("wheel", hide, { passive: true });
+          window.addEventListener("touchmove", hide, { passive: true });
           const wordCleanups = words.map((word, i) => {
             const onEnter = () => show(i);
             word.addEventListener("pointerenter", onEnter);
@@ -280,6 +236,9 @@ export function HomeServices() {
           return () => {
             index.removeEventListener("pointermove", onMove);
             index.removeEventListener("pointerleave", hide);
+            window.removeEventListener("scroll", hide);
+            window.removeEventListener("wheel", hide);
+            window.removeEventListener("touchmove", hide);
             wordCleanups.forEach((cleanup) => cleanup());
             gsap.set(preview, { clearProps: "transform,opacity,visibility" });
             gsap.set(shots, { clearProps: "opacity,visibility" });
@@ -316,7 +275,7 @@ export function HomeServices() {
           </ButtonLink>
         </div>
 
-        {/* Four portrait cards; on small screens this row is the drag track. */}
+        {/* Four portrait cards; on small screens the row snap-scrolls. */}
         <div className="home-services__cards" data-services-cards>
           {disciplines.map((discipline) => (
             <article className="svc-card" data-services-card key={discipline.name}>
@@ -332,9 +291,6 @@ export function HomeServices() {
               </div>
               <div className="svc-card__veil" data-services-veil aria-hidden="true" />
               <div className="svc-card__reveal" data-services-reveal>
-                <p className="svc-card__desc" data-services-desc>
-                  {discipline.description}
-                </p>
                 <Link href={discipline.href} className="svc-card__explore" data-services-explore>
                   Explore {discipline.name}
                 </Link>
@@ -350,21 +306,35 @@ export function HomeServices() {
         </div>
 
         {/* Oversized discipline index: each word leads to the category's
-            first subpage and carries its subpage count. */}
+            first subpage. On mobile the row loops via a CSS marquee. */}
         <div className="svc-index" data-services-index>
-          {disciplines.map((discipline) => (
-            <Link
-              key={discipline.name}
-              href={discipline.href}
-              className="svc-index__word"
-              data-services-word
-            >
-              {discipline.name}
-              <sup className="svc-index__count" data-services-count>
-                {discipline.count}
-              </sup>
-            </Link>
-          ))}
+          <div className="svc-index__row">
+            {disciplines.map((discipline, index) => (
+              <Link
+                key={discipline.name}
+                href={discipline.href}
+                className="svc-index__word"
+                data-services-word
+              >
+                {discipline.name}
+                <sup className="svc-index__count" data-services-count>
+                  {String(index + 1).padStart(2, "0")}
+                </sup>
+              </Link>
+            ))}
+            {disciplines.map((discipline, index) => (
+              <span
+                key={`${discipline.name}-duplicate`}
+                className="svc-index__word svc-index__word--duplicate"
+                aria-hidden="true"
+              >
+                {discipline.name}
+                <sup className="svc-index__count" data-services-count>
+                  {String(index + 1).padStart(2, "0")}
+                </sup>
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
